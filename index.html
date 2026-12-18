@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大八賀神社 春の例大祭 ｜ お子様参加受付</title>
+<style>
+:root{
+  --shu:#E8483C;      /* 獅子頭の朱 */
+  --kaki:#F5A03C;     /* 提灯の柿色 */
+  --wakakusa:#4E7C3A; /* 胴幕の緑 */
+  --wakakusa-d:#3B6029;
+  --ai:#2B3A67;       /* 夜空の藍（バッジ等で使用） */
+  --hero-1:#D93B2E;   /* ヒーロー上部：朱赤 */
+  --hero-2:#F0672E;   /* ヒーロー中間：橙 */
+  --hero-3:#F7A93C;   /* ヒーロー下部：金柑色 */
+  --momo:#F58BA4;     /* 花笠の桃 */
+  --kinari:#FFF6E8;   /* 和紙の生成り */
+  --sumi:#33302C;
+  --maru:'Zen Maru Gothic','Hiragino Maru Gothic ProN','ヒラギノ丸ゴ ProN W4','Hiragino Sans','Noto Sans JP',sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--maru);
+  background:var(--kinari);
+  color:var(--sumi);
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:480px;margin:0 auto;background:var(--kinari);min-height:100vh;
+  box-shadow:0 0 60px rgba(43,58,103,.12)}
+
+/* ============ 華やぐヒーロー ============ */
+.hero{position:relative;
+  background:linear-gradient(165deg,var(--hero-1) 0%,var(--hero-2) 52%,var(--hero-3) 100%);
+  padding:0 0 68px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;
+  background:radial-gradient(circle at 50% 10%,rgba(255,240,210,.45),transparent 58%)}
+.hero::after{content:"";position:absolute;left:50%;top:38%;width:340px;height:340px;
+  transform:translate(-50%,-50%);pointer-events:none;
+  background:repeating-conic-gradient(rgba(255,255,255,.16) 0deg 5deg,transparent 5deg 15deg);
+  border-radius:50%;mix-blend-mode:overlay;opacity:.8}
+.confetti{position:absolute;inset:0;pointer-events:none}
+.confetti span{position:absolute;border-radius:2px;opacity:.8}
+
+.sky-kanji{position:absolute;right:-14px;top:64px;font-size:200px;font-weight:900;
+  color:rgba(255,255,255,.09);line-height:1;letter-spacing:-.05em;pointer-events:none;user-select:none}
+
+/* 提灯ガーランド */
+.garland{position:relative;z-index:1;display:flex;justify-content:space-around;align-items:flex-start;
+  padding:0 10px;height:76px}
+.garland::before{content:"";position:absolute;left:0;right:0;top:7px;height:3px;
+  background:rgba(255,255,255,.3);border-radius:3px}
+.lantern{width:30px;transform-origin:50% 0;animation:sway 3.6s ease-in-out infinite}
+.lantern:nth-child(2){animation-delay:.35s}
+.lantern:nth-child(3){animation-delay:.7s}
+.lantern:nth-child(4){animation-delay:1.05s}
+.lantern:nth-child(5){animation-delay:1.4s}
+.lantern:nth-child(6){animation-delay:1.75s}
+@keyframes sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+
+.hero-inner{position:relative;z-index:1;text-align:center;padding:4px 24px 0}
+.eyebrow{display:inline-block;font-size:12px;letter-spacing:.24em;color:#FFF3D6;
+  font-weight:700;border:1.5px solid rgba(255,255,255,.55);border-radius:999px;padding:4px 14px}
+.hero h1{font-size:34px;font-weight:900;color:#fff;margin:16px 0 6px;letter-spacing:.02em;line-height:1.35}
+.hero h1 em{font-style:normal;color:#FFE066;text-shadow:0 2px 10px rgba(0,0,0,.15)}
+.hero p{color:rgba(255,255,255,.82);font-size:14px;margin:0}
+.shishi-hero{width:146px;margin:16px auto 2px;display:block;animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.015)}}
+
+.info-strip{display:flex;gap:8px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);
+  color:#fff;font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:999px}
+
+/* 幕のスカラップ */
+.curtain{display:block;width:100%;height:34px;margin-top:-1px}
+
+/* ============ フォーム本体 ============ */
+.form{padding:6px 20px 40px}
+.step{margin-top:30px}
+.step-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.step-no{flex:0 0 34px;height:34px;border-radius:12px;background:var(--shu);color:#fff;
+  font-weight:900;font-size:16px;display:grid;place-items:center;
+  box-shadow:0 3px 0 #B8352B;transform:rotate(-4deg)}
+.step-title{font-size:19px;font-weight:900;letter-spacing:.02em}
+.step-note{font-size:12.5px;color:#8A857E;margin:-8px 0 14px 44px}
+
+label.field{display:block;margin-bottom:14px}
+.lab{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700;margin-bottom:6px}
+.req{background:var(--shu);color:#fff;font-size:10px;font-weight:700;padding:1px 7px;border-radius:5px;letter-spacing:.06em}
+.opt{background:#EDE7DC;color:#8A857E;font-size:10px;font-weight:700;padding:1px 7px;border-radius:5px}
+input[type=text],input[type=tel],input[type=date],textarea,select{
+  width:100%;font-family:inherit;font-size:16px;color:var(--sumi);
+  background:#fff;border:2.5px solid #E4DCCC;border-radius:14px;
+  padding:13px 14px;outline:none;transition:border-color .15s,box-shadow .15s}
+textarea{min-height:82px;resize:vertical}
+input:focus,textarea:focus,select:focus{border-color:var(--kaki);box-shadow:0 0 0 4px rgba(245,160,60,.22)}
+input::placeholder,textarea::placeholder{color:#BDB5A8}
+input[type=date]{appearance:none;-webkit-appearance:none;min-height:52px;
+  background:#fff;color:var(--sumi);text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+.select-wrap{position:relative}
+.select-wrap::after{content:"";position:absolute;right:16px;top:50%;width:9px;height:9px;
+  border-right:2.5px solid var(--kaki);border-bottom:2.5px solid var(--kaki);
+  transform:translateY(-70%) rotate(45deg);pointer-events:none}
+select{appearance:none;-webkit-appearance:none;padding-right:40px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ============ 演目カード（見せ場） ============ */
+.enmoku-note{display:flex;align-items:center;gap:8px;background:#FFF0DA;border-radius:12px;
+  padding:9px 12px;font-size:12.5px;font-weight:700;color:#9A6A20;margin-bottom:12px}
+.cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.card{position:relative;background:#fff;border:3px solid #E4DCCC;border-radius:20px;
+  padding:14px 10px 12px;text-align:center;cursor:pointer;
+  transition:transform .18s cubic-bezier(.34,1.7,.6,1),border-color .18s,box-shadow .18s}
+.card:focus-visible{outline:3px solid var(--ai);outline-offset:3px}
+.card svg{height:78px;width:auto;max-width:100%;display:block;margin:0 auto 6px}
+.card .nm{font-size:15px;font-weight:900;letter-spacing:.02em}
+.card .yomi{font-size:10.5px;color:#A79F92;letter-spacing:.08em;margin-top:1px}
+.card.on{border-color:var(--shu);background:#FFF7F1;transform:translateY(-4px);
+  box-shadow:0 8px 0 rgba(232,72,60,.18)}
+.rank{position:absolute;top:-11px;left:-9px;min-width:52px;height:26px;padding:0 9px;
+  background:var(--shu);color:#fff;border-radius:999px;font-size:11.5px;font-weight:900;
+  display:grid;place-items:center;opacity:0;transform:scale(.4) rotate(-14deg);
+  transition:opacity .2s,transform .25s cubic-bezier(.34,1.8,.6,1);box-shadow:0 2px 0 #B8352B}
+.card.on .rank{opacity:1;transform:scale(1) rotate(-8deg)}
+.card.on .anim{animation:pop .55s ease}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.16) rotate(-7deg)}100%{transform:scale(1)}}
+
+/* 提灯カウンター */
+.counter{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:14px;
+  font-size:12.5px;font-weight:700;color:#8A857E}
+
+.tabi-field{max-height:0;opacity:0;overflow:hidden;margin-top:0;
+  transition:max-height .35s ease,opacity .3s ease,margin-top .3s ease}
+.tabi-field.show{max-height:180px;opacity:1;margin-top:16px}
+.tabi-note{font-size:11.5px;color:#A79F92;margin:6px 2px 0;line-height:1.6}
+
+/* ============ きょうだいカード ============ */
+.kid{background:#FDF8EE;border:3px solid #E4DCCC;border-radius:22px;
+  padding:16px 14px 18px;margin-bottom:14px}
+.kid-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.kid-no{background:var(--wakakusa);color:#fff;font-size:12.5px;font-weight:900;
+  padding:5px 14px;border-radius:999px;letter-spacing:.06em}
+.kid-del{background:none;border:none;font-family:inherit;font-size:12px;font-weight:700;
+  color:#A79F92;text-decoration:underline;cursor:pointer;padding:4px}
+.addkid{width:100%;font-family:inherit;font-size:15.5px;font-weight:900;color:var(--shu);
+  background:#fff;border:3px dashed #EFB3AC;border-radius:18px;padding:15px;cursor:pointer;
+  letter-spacing:.04em;transition:background .15s}
+.addkid:active{background:#FFF2EC}
+.dot{width:11px;height:11px;border-radius:50%;background:#E4DCCC;transition:background .25s,box-shadow .25s}
+.dot.lit{background:var(--kaki);box-shadow:0 0 10px rgba(245,160,60,.85)}
+
+/* ============ 送信 ============ */
+.submit{width:100%;margin-top:32px;font-family:inherit;font-size:19px;font-weight:900;
+  color:#fff;background:var(--shu);border:none;border-radius:999px;padding:17px;
+  cursor:pointer;box-shadow:0 5px 0 #B8352B;transition:transform .12s,box-shadow .12s;letter-spacing:.05em}
+.submit:active{transform:translateY(4px);box-shadow:0 1px 0 #B8352B}
+.foot{text-align:center;font-size:11.5px;color:#A79F92;margin-top:16px;line-height:1.9}
+
+/* ============ 完了画面 ============ */
+.done{display:none;text-align:center;padding:56px 28px 90px}
+.done.show{display:block}
+.done svg{width:130px;margin:0 auto 20px;animation:jump .7s cubic-bezier(.34,1.6,.6,1)}
+@keyframes jump{0%{transform:translateY(26px) scale(.85);opacity:0}100%{transform:none;opacity:1}}
+.done h2{font-size:26px;font-weight:900;color:var(--shu);margin:0 0 10px}
+.done p{font-size:14.5px;color:#6E685F;margin:0 0 22px}
+.recap{background:#fff;border:3px dashed #E4DCCC;border-radius:18px;padding:16px;
+  text-align:left;font-size:13.5px;font-weight:700;color:var(--ai)}
+.recap span{display:inline-block;background:var(--wakakusa-d);color:#fff;border-radius:8px;
+  padding:2px 10px;margin:3px 4px 0 0;font-size:12.5px}
+.recap-ttl{font-size:12px;color:#A79F92;letter-spacing:.1em;margin-bottom:10px}
+.recap-no{font-size:12px;color:#A79F92;letter-spacing:.06em;margin:-6px 0 10px}
+.recap-row{padding:9px 0;border-top:1.5px dashed #E4DCCC}
+.recap-row:first-of-type{border-top:none;padding-top:0}
+.again{margin-top:24px;background:none;border:none;font-family:inherit;font-size:13.5px;
+  font-weight:700;color:#A79F92;text-decoration:underline;cursor:pointer}
+
+/* 応援メッセージ */
+.cheer{margin-top:22px;padding:18px 20px 20px;border-radius:22px;
+  background:linear-gradient(160deg,var(--hero-1) 0%,var(--hero-2) 55%,var(--hero-3) 100%);
+  box-shadow:0 6px 0 rgba(184,53,43,.18)}
+.cheer-lanterns{width:120px;display:block;margin:0 auto 8px}
+.cheer p{margin:0;color:#fff;font-size:16.5px;font-weight:900;line-height:1.75;
+  letter-spacing:.02em;text-shadow:0 2px 8px rgba(0,0,0,.12)}
+
+/* ============ 入力チェック・送信状態（Stage 2） ============ */
+[hidden]{display:none!important}
+input.is-err,select.is-err,textarea.is-err{border-color:var(--shu)}
+.cards.is-err .card{border-color:var(--shu)}
+.err-msg{margin:6px 2px 0;font-size:12px;font-weight:700;color:var(--shu);line-height:1.5}
+.counter+.err-msg{text-align:center;margin-top:8px}
+.submit:disabled{opacity:.6;cursor:default;transform:none;box-shadow:0 5px 0 #B8352B}
+.send-err{margin-top:18px;background:#FFF7F1;border:3px solid var(--shu);border-radius:18px;
+  padding:14px 14px 16px;text-align:center}
+.send-err p{margin:0 0 12px;font-size:14px;font-weight:700;color:var(--shu);line-height:1.7}
+.closed{margin-top:30px;background:#fff;border:3px dashed #E4DCCC;border-radius:18px;
+  padding:22px 18px;text-align:center;font-size:15px;font-weight:700;color:var(--ai);line-height:1.8}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ═══ ヒーロー ═══ -->
+<header class="hero" id="hero">
+  <div class="sky-kanji">祭</div>
+
+  <div class="confetti">
+    <span style="left:10%;top:18%;width:7px;height:12px;background:#FFF3D6;transform:rotate(20deg)"></span>
+    <span style="left:22%;top:52%;width:6px;height:6px;border-radius:50%;background:#4E7C3A"></span>
+    <span style="left:82%;top:14%;width:6px;height:11px;background:#F58BA4;transform:rotate(-25deg)"></span>
+    <span style="left:88%;top:46%;width:6px;height:6px;border-radius:50%;background:#FFF3D6"></span>
+    <span style="left:6%;top:74%;width:6px;height:6px;border-radius:50%;background:#F58BA4"></span>
+    <span style="left:70%;top:8%;width:5px;height:10px;background:#4E7C3A;transform:rotate(12deg)"></span>
+    <span style="left:92%;top:70%;width:6px;height:6px;border-radius:50%;background:#F5A03C"></span>
+    <span style="left:15%;top:36%;width:5px;height:5px;border-radius:50%;background:#FFF3D6"></span>
+  </div>
+
+  <div class="garland">
+    <!-- 提灯 ×6 -->
+    <svg class="lantern" viewBox="0 0 30 46"><path d="M15 0v7" stroke="#fff" stroke-width="2"/><rect x="6" y="6" width="18" height="4" rx="1.5" fill="#8A857E"/><ellipse cx="15" cy="24" rx="12" ry="14" fill="#F5A03C"/><path d="M4 20h22M4 28h22" stroke="#D98325" stroke-width="1.4"/><rect x="6" y="37" width="18" height="4" rx="1.5" fill="#8A857E"/><path d="M15 41v5" stroke="#E8483C" stroke-width="2.5"/></svg>
+    <svg class="lantern" viewBox="0 0 30 46"><path d="M15 0v7" stroke="#fff" stroke-width="2"/><rect x="6" y="6" width="18" height="4" rx="1.5" fill="#8A857E"/><ellipse cx="15" cy="24" rx="12" ry="14" fill="#FFF6E8"/><path d="M4 20h22M4 28h22" stroke="#E4DCCC" stroke-width="1.4"/><rect x="6" y="37" width="18" height="4" rx="1.5" fill="#8A857E"/><path d="M15 41v5" stroke="#E8483C" stroke-width="2.5"/></svg>
+    <svg class="lantern" viewBox="0 0 30 46"><path d="M15 0v7" stroke="#fff" stroke-width="2"/><rect x="6" y="6" width="18" height="4" rx="1.5" fill="#8A857E"/><ellipse cx="15" cy="24" rx="12" ry="14" fill="#E8483C"/><path d="M4 20h22M4 28h22" stroke="#B8352B" stroke-width="1.4"/><rect x="6" y="37" width="18" height="4" rx="1.5" fill="#8A857E"/><path d="M15 41v5" stroke="#F5A03C" stroke-width="2.5"/></svg>
+    <svg class="lantern" viewBox="0 0 30 46"><path d="M15 0v7" stroke="#fff" stroke-width="2"/><rect x="6" y="6" width="18" height="4" rx="1.5" fill="#8A857E"/><ellipse cx="15" cy="24" rx="12" ry="14" fill="#FFF6E8"/><path d="M4 20h22M4 28h22" stroke="#E4DCCC" stroke-width="1.4"/><rect x="6" y="37" width="18" height="4" rx="1.5" fill="#8A857E"/><path d="M15 41v5" stroke="#E8483C" stroke-width="2.5"/></svg>
+    <svg class="lantern" viewBox="0 0 30 46"><path d="M15 0v7" stroke="#fff" stroke-width="2"/><rect x="6" y="6" width="18" height="4" rx="1.5" fill="#8A857E"/><ellipse cx="15" cy="24" rx="12" ry="14" fill="#F5A03C"/><path d="M4 20h22M4 28h22" stroke="#D98325" stroke-width="1.4"/><rect x="6" y="37" width="18" height="4" rx="1.5" fill="#8A857E"/><path d="M15 41v5" stroke="#E8483C" stroke-width="2.5"/></svg>
+    <svg class="lantern" viewBox="0 0 30 46"><path d="M15 0v7" stroke="#fff" stroke-width="2"/><rect x="6" y="6" width="18" height="4" rx="1.5" fill="#8A857E"/><ellipse cx="15" cy="24" rx="12" ry="14" fill="#4E7C3A" /><path d="M4 20h22M4 28h22" stroke="#3B6029" stroke-width="1.4"/><rect x="6" y="37" width="18" height="4" rx="1.5" fill="#8A857E"/><path d="M15 41v5" stroke="#F5A03C" stroke-width="2.5"/></svg>
+  </div>
+
+  <div class="hero-inner">
+    <span class="eyebrow">大八賀神社・春の例大祭</span>
+
+    <!-- 獅子頭 -->
+    <svg class="shishi-hero" viewBox="0 0 200 250">
+      <!-- 脚 -->
+      <rect x="68" y="196" width="20" height="30" rx="10" fill="#1B1B1B"/>
+      <ellipse cx="70" cy="230" rx="21" ry="10" fill="#1B1B1B"/>
+      <rect x="112" y="196" width="20" height="30" rx="10" fill="#1B1B1B"/>
+      <ellipse cx="130" cy="230" rx="21" ry="10" fill="#1B1B1B"/>
+      <!-- 胴幕 -->
+      <path d="M100 8C64 8 46 56 34 134c-5 34-13 62-20 78 46 15 126 15 172 0-7-16-15-44-20-78C154 56 136 8 100 8z" fill="#4E7C3A"/>
+      <!-- 唐草の白抜き -->
+      <g stroke="#FFF6E8" stroke-width="4" stroke-linecap="round" fill="none">
+        <path d="M36 162c-8-8-20-8-26-2M36 162c-10-2-20 4-22 14M36 162c-6 6-10 16-8 26M36 162c0 10 4 20 12 26"/>
+        <path d="M164 158c8-8 20-8 26-2M164 158c10-2 20 4 22 14M164 158c6 6 10 16 8 26M164 158c0 10-4 20-12 26"/>
+      </g>
+      <!-- 耳 -->
+      <path d="M66 74C44 62 14 72 10 94c-2 13 20 17 39 7 11-6 19-17 17-27z" fill="#1B1B1B"/>
+      <path d="M134 74c22-12 52-2 56 20 2 13-20 17-39 7-11-6-19-17-17-27z" fill="#1B1B1B"/>
+      <!-- 顔 -->
+      <path d="M100 58c-40 0-54 34-54 66 0 34 22 54 54 54s54-20 54-54c0-32-14-66-54-66z" fill="#E8483C"/>
+      <!-- たてがみ -->
+      <path d="M100 28l10 16 12-10 4 18 14-8v18l14-2-6 16 12 8-10 12c-14-6-32-6-50 0-18-6-36-6-50 0L40 92l12-8-6-16 14 2V52l14 8 4-18 12 10z" fill="#EFDFBB"/>
+      <!-- 目 -->
+      <ellipse cx="70" cy="114" rx="16" ry="17" fill="#FFF6E8"/>
+      <ellipse cx="130" cy="114" rx="16" ry="17" fill="#FFF6E8"/>
+      <circle cx="72" cy="118" r="9" fill="#1B1B1B"/>
+      <circle cx="128" cy="118" r="9" fill="#1B1B1B"/>
+      <!-- 眉 -->
+      <path d="M36 110c4-22 30-32 52-18 6 4 3 12-4 10-16-4-30 2-38 14-4 6-11 4-10-6z" fill="#1B1B1B"/>
+      <path d="M164 110c-4-22-30-32-52-18-6 4-3 12 4 10 16-4 30 2 38 14 4 6 11 4 10-6z" fill="#1B1B1B"/>
+      <!-- 歯 -->
+      <rect x="50" y="144" width="100" height="36" rx="4" fill="#F2C94C"/>
+      <g stroke="#1B1B1B" stroke-width="3">
+        <path d="M50 162h100M70 144v36M90 144v36M110 144v36M130 144v36"/>
+      </g>
+      <!-- 鼻 -->
+      <path d="M100 118c-12 0-18 8-18 16-12-2-20 6-16 14 5 9 22 9 28-1 3 4 9 4 12 0 6 10 23 10 28 1 4-8-4-16-16-14 0-8-6-16-18-16z" fill="#8A5A34"/>
+      <ellipse cx="78" cy="142" rx="6.5" ry="5.5" fill="#1B1B1B"/>
+      <ellipse cx="122" cy="142" rx="6.5" ry="5.5" fill="#1B1B1B"/>
+      <!-- 下唇 -->
+      <path d="M46 176c20-8 34 12 54 10s34-18 54-10c8 3 8 16 0 19-20 7-34-5-54-3s-36 12-52 3c-8-4-8-16-2-19z" fill="#E8483C"/>
+    </svg>
+
+    <h1>お子様の<em>参加受付</em></h1>
+    <p>獅子舞・闘鶏楽・獅子笛、<br>やってみたい演目を選んでね</p>
+
+    <div class="info-strip">
+      <span class="chip" id="chipFest">令和9年4月29日(祝) 本祭</span>
+      <span class="chip" id="chipDeadline">申込 4月4日(日)まで</span>
+    </div>
+  </div>
+</header>
+
+<svg class="curtain" id="curtain" viewBox="0 0 480 34" preserveAspectRatio="none">
+  <path d="M0 0h480v10c-24 0-24 14-48 14s-24-14-48-14-24 14-48 14-24-14-48-14-24 14-48 14-24-14-48-14-24 14-48 14-24-14-48-14-24 14-48 14-24-14-48-14z" fill="#E8781E"/>
+</svg>
+
+<!-- ═══ フォーム ═══ -->
+<main class="form" id="form">
+
+  <!-- 締切後・受付停止中に表示（文言は設定シートから） -->
+  <section class="closed" id="closed" hidden>
+    <p id="closedMsg" style="margin:0">受付は終了しました。お問い合わせは若連中まで</p>
+  </section>
+
+  <section class="step">
+    <div class="step-head"><div class="step-no">1</div><div class="step-title">おうちの方のこと</div></div>
+    <label class="field">
+      <span class="lab">保護者のお名前<i class="req">必須</i></span>
+      <input type="text" id="pName" maxlength="40" placeholder="飛騨 花子">
+    </label>
+    <label class="field">
+      <span class="lab">町内名（班）<i class="req">必須</i></span>
+      <div class="select-wrap">
+        <select id="pGroup">
+          <option value="" selected disabled>選ぶ</option>
+          <option>1班</option><option>2班</option><option>3班</option>
+          <option>4班</option><option>5班</option><option>6班</option>
+          <option>7班</option>
+          <option>長坂</option><option>まこも</option><option>鍋山</option>
+        </select>
+      </div>
+    </label>
+    <label class="field">
+      <span class="lab">ご住所<i class="req">必須</i></span>
+      <input type="text" id="pAddress" maxlength="120" placeholder="高山市大八町 3-12">
+    </label>
+    <label class="field">
+      <span class="lab">連絡先（携帯）<i class="req">必須</i></span>
+      <input type="tel" id="pTel" maxlength="20" placeholder="090-1234-5678">
+    </label>
+  </section>
+
+  <section class="step">
+    <div class="step-head"><div class="step-no">2</div><div class="step-title">お子さんのこと</div></div>
+    <p class="step-note">きょうだいで参加する場合は、下の「きょうだいを追加」で人数分ふやせます。</p>
+
+    <div id="kids"></div>
+
+    <button type="button" class="addkid" id="addKid">＋ きょうだいを追加</button>
+  </section>
+
+  <section class="step">
+    <div class="step-head"><div class="step-no">3</div><div class="step-title">伝えておきたいこと</div></div>
+    <label class="field">
+      <span class="lab">アレルギー・送迎・きょうだい参加など<i class="opt">任意</i></span>
+      <textarea id="pNote" maxlength="300" placeholder="例）練習は祖父が送迎します。妹も申し込み予定です。"></textarea>
+    </label>
+  </section>
+
+  <button class="submit" id="send">この内容で申し込む</button>
+  <div class="send-err" id="sendErr" hidden>
+    <p id="sendErrMsg">送信できませんでした。<br>電波の良い場所でもう一度お試しください</p>
+    <button type="button" class="addkid" id="retry">もう一度送る</button>
+  </div>
+  <p class="foot">受付後、若連中から確認のご連絡をします。<br>お問い合わせ｜大八賀神社 若連中 <span id="contactTel">0577-XX-XXXX</span></p>
+</main>
+
+<template id="kidTpl">
+  <div class="kid">
+    <div class="kid-head">
+      <span class="kid-no">1人目</span>
+      <button type="button" class="kid-del">削除</button>
+    </div>
+      <label class="field">
+        <span class="lab">お子さんのお名前<i class="req">必須</i></span>
+        <input type="text" class="kid-name" maxlength="40" placeholder="飛騨 太郎">
+      </label>
+      <div class="row2">
+        <label class="field">
+          <span class="lab">ふりがな<i class="opt">任意</i></span>
+          <input type="text" class="kid-kana" maxlength="60" placeholder="ひだ たろう">
+        </label>
+        <label class="field">
+          <span class="lab">学年<i class="req">必須</i></span>
+          <div class="select-wrap">
+            <select class="kid-grade">
+              <option value="" selected disabled>選ぶ</option>
+              <option>小学2年</option><option>小学3年</option>
+              <option>小学4年</option><option>小学5年</option><option>小学6年</option>
+              <option>中学1年</option><option>中学2年</option><option>中学3年</option>
+              <option>高校1年</option><option>高校2年</option><option>高校3年</option>
+            </select>
+          </div>
+        </label>
+      </div>
+      <label class="field">
+        <span class="lab">生年月日<i class="req">必須</i></span>
+        <input type="date" class="kid-bd" min="2007-04-01" max="2019-04-01">
+      </label>
+      <div class="enmoku-note">👆 いちばんやってみたいものを1つ選んでね</div>
+      <p class="step-note" style="margin:-6px 0 14px 0">※ こちらは希望の受付です。人数や学年のバランスにより、ご希望に添えない場合があります。あらかじめご了承ください。</p>
+
+      <div class="cards">
+        <!-- 獅子舞 -->
+        <div class="card" tabindex="0" role="radio" aria-checked="false" data-name="獅子舞">
+          <div class="rank"></div>
+          <svg class="anim" viewBox="0 0 200 250">
+            <rect x="68" y="196" width="20" height="30" rx="10" fill="#1B1B1B"/>
+            <ellipse cx="70" cy="230" rx="21" ry="10" fill="#1B1B1B"/>
+            <rect x="112" y="196" width="20" height="30" rx="10" fill="#1B1B1B"/>
+            <ellipse cx="130" cy="230" rx="21" ry="10" fill="#1B1B1B"/>
+            <path d="M100 8C64 8 46 56 34 134c-5 34-13 62-20 78 46 15 126 15 172 0-7-16-15-44-20-78C154 56 136 8 100 8z" fill="#4E7C3A"/>
+            <g stroke="#FFF6E8" stroke-width="4" stroke-linecap="round" fill="none">
+              <path d="M36 162c-8-8-20-8-26-2M36 162c-10-2-20 4-22 14M36 162c-6 6-10 16-8 26M36 162c0 10 4 20 12 26"/>
+              <path d="M164 158c8-8 20-8 26-2M164 158c10-2 20 4 22 14M164 158c6 6 10 16 8 26M164 158c0 10-4 20-12 26"/>
+            </g>
+            <path d="M66 74C44 62 14 72 10 94c-2 13 20 17 39 7 11-6 19-17 17-27z" fill="#1B1B1B"/>
+            <path d="M134 74c22-12 52-2 56 20 2 13-20 17-39 7-11-6-19-17-17-27z" fill="#1B1B1B"/>
+            <path d="M100 58c-40 0-54 34-54 66 0 34 22 54 54 54s54-20 54-54c0-32-14-66-54-66z" fill="#E8483C"/>
+            <path d="M100 28l10 16 12-10 4 18 14-8v18l14-2-6 16 12 8-10 12c-14-6-32-6-50 0-18-6-36-6-50 0L40 92l12-8-6-16 14 2V52l14 8 4-18 12 10z" fill="#EFDFBB"/>
+            <ellipse cx="70" cy="114" rx="16" ry="17" fill="#FFF6E8"/>
+            <ellipse cx="130" cy="114" rx="16" ry="17" fill="#FFF6E8"/>
+            <circle cx="72" cy="118" r="9" fill="#1B1B1B"/>
+            <circle cx="128" cy="118" r="9" fill="#1B1B1B"/>
+            <path d="M36 110c4-22 30-32 52-18 6 4 3 12-4 10-16-4-30 2-38 14-4 6-11 4-10-6z" fill="#1B1B1B"/>
+            <path d="M164 110c-4-22-30-32-52-18-6 4-3 12 4 10 16-4 30 2 38 14 4 6 11 4 10-6z" fill="#1B1B1B"/>
+            <rect x="50" y="144" width="100" height="36" rx="4" fill="#F2C94C"/>
+            <g stroke="#1B1B1B" stroke-width="3">
+              <path d="M50 162h100M70 144v36M90 144v36M110 144v36M130 144v36"/>
+            </g>
+            <path d="M100 118c-12 0-18 8-18 16-12-2-20 6-16 14 5 9 22 9 28-1 3 4 9 4 12 0 6 10 23 10 28 1 4-8-4-16-16-14 0-8-6-16-18-16z" fill="#8A5A34"/>
+            <ellipse cx="78" cy="142" rx="6.5" ry="5.5" fill="#1B1B1B"/>
+            <ellipse cx="122" cy="142" rx="6.5" ry="5.5" fill="#1B1B1B"/>
+            <path d="M46 176c20-8 34 12 54 10s34-18 54-10c8 3 8 16 0 19-20 7-34-5-54-3s-36 12-52 3c-8-4-8-16-2-19z" fill="#E8483C"/>
+          </svg>
+          <div class="nm">獅子舞</div><div class="yomi">ししまい</div>
+        </div>
+
+        <!-- 闘鶏楽 -->
+        <div class="card" tabindex="0" role="radio" aria-checked="false" data-name="闘鶏楽">
+          <div class="rank"></div>
+          <svg class="anim" viewBox="0 0 100 100">
+            <!-- 提げ紐（縄目） -->
+            <path d="M28 40c4-18 16-28 22-28s18 10 22 28" stroke="#C7B790" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <path d="M30 40c3-14 13-22 20-22s17 8 20 22" stroke="#EDE0BC" stroke-width="1.6" stroke-dasharray="2.5 2.5" fill="none"/>
+            <!-- 鉦：深いお椀型・金色 -->
+            <ellipse cx="46" cy="62" rx="32" ry="27" fill="#9C7415"/>
+            <ellipse cx="46" cy="59" rx="32" ry="26" fill="#D4A017"/>
+            <ellipse cx="46" cy="57" rx="26" ry="21" fill="#C99424"/>
+            <ellipse cx="46" cy="55" rx="19" ry="15" fill="#E8C468"/>
+            <ellipse cx="46" cy="53" rx="12" ry="9.5" fill="#F3DC96"/>
+            <ellipse cx="46" cy="51" rx="5.5" ry="4" fill="#FBEFC8"/>
+            <path d="M28 43c5-4 12-5 17-3" stroke="#FFF6DA" stroke-width="2.2" stroke-linecap="round" opacity=".7" fill="none"/>
+            <!-- 撞木：木づち（平たい六角形ヘッド＋下向きの柄） -->
+            <path d="M38 42l6-14 34-16c4-2 8 0 10 4l3 6c1 4-1 8-5 10l-32 16z" fill="#E8C88A" stroke="#C9A468" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M46 30c10-3 22-8 32-14M50 38c10-3 24-9 34-15" stroke="#C9A468" stroke-width="1" opacity=".55" fill="none"/>
+            <path d="M48 38l10 4-26 42-9-4z" fill="#E8C88A" stroke="#C9A468" stroke-width="1.6" stroke-linejoin="round"/>
+            <circle cx="26" cy="76" r="1.6" fill="#C9A468"/>
+            <!-- 音の弾け（衝撃バースト） -->
+            <path d="M14 51Q16 56 21 58Q16 60 14 65Q12 60 7 58Q12 56 14 51Z" fill="#FFD23F" stroke="#F2A61C" stroke-width=".8" stroke-linejoin="round"/>
+            <path d="M83 66Q84.8 70.2 89 72Q84.8 73.8 83 78Q81.2 73.8 77 72Q81.2 70.2 83 66Z" fill="#FFE066" stroke="#F2A61C" stroke-width=".8" stroke-linejoin="round"/>
+            <path d="M40 84.5Q41.6 88.4 45.5 90Q41.6 91.6 40 95.5Q38.4 91.6 34.5 90Q38.4 88.4 40 84.5Z" fill="#FFD23F" stroke="#F2A61C" stroke-width=".7" stroke-linejoin="round"/>
+          </svg>
+          <div class="nm">闘鶏楽</div><div class="yomi">とうけいらく</div>
+        </div>
+
+        <!-- 獅子笛 -->
+        <div class="card" tabindex="0" role="radio" aria-checked="false" data-name="獅子笛">
+          <div class="rank"></div>
+          <svg class="anim" viewBox="0 0 100 100">
+            <!-- 黒漆の管 -->
+            <rect x="4" y="45" width="92" height="13" rx="6.5" fill="#1B1B1B" transform="rotate(-24 50 51)"/>
+            <rect x="4" y="45" width="92" height="4.5" rx="2.2" fill="#3A3A3A" transform="rotate(-24 50 51)" opacity=".7"/>
+            <!-- 継ぎ目の銀巻き線 -->
+            <g stroke="#C9C9C9" stroke-width="1" opacity=".9">
+              <path d="M22 74l7-16M27 76l7-16M32 78l7-16" transform="rotate(-24 50 51)"/>
+              <path d="M62 58l7-16M67 60l7-16M72 62l7-16" transform="rotate(-24 50 51)"/>
+            </g>
+            <!-- 朱縁の指穴（7つ）-->
+            <g transform="rotate(-24 50 51)">
+              <circle cx="20" cy="51" r="4.2" fill="#1B1B1B" stroke="#B5342A" stroke-width="1.6"/>
+              <circle cx="32" cy="51" r="4.2" fill="#1B1B1B" stroke="#B5342A" stroke-width="1.6"/>
+              <circle cx="44" cy="51" r="4.2" fill="#1B1B1B" stroke="#B5342A" stroke-width="1.6"/>
+              <circle cx="56" cy="51" r="4.2" fill="#1B1B1B" stroke="#B5342A" stroke-width="1.6"/>
+              <circle cx="68" cy="51" r="4" fill="#1B1B1B" stroke="#B5342A" stroke-width="1.5"/>
+              <circle cx="79" cy="51" r="3.6" fill="#1B1B1B" stroke="#B5342A" stroke-width="1.4"/>
+              <circle cx="89" cy="51" r="3.2" fill="#1B1B1B" stroke="#B5342A" stroke-width="1.3"/>
+            </g>
+            <!-- 光沢のハイライト -->
+            <path d="M14 60l64-30" stroke="#F0F0F0" stroke-width="1.4" opacity=".35" stroke-linecap="round"/>
+            <!-- 音符 -->
+            <g transform="translate(14,18) rotate(-12)">
+              <rect x="2.6" y="-11" width="2" height="19" rx="1" fill="#F58BA4"/>
+              <ellipse cx="0" cy="9" rx="4.2" ry="3.1" fill="#F58BA4" transform="rotate(-14 0 9)"/>
+              <path d="M4.6 -11c5.5 1 8.5 5.5 7 11" stroke="#F58BA4" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+            </g>
+            <g transform="translate(84,82) rotate(14)">
+              <rect x="2.2" y="-9" width="1.7" height="15.5" rx="0.85" fill="#F5A03C"/>
+              <ellipse cx="0" cy="7.5" rx="3.4" ry="2.5" fill="#F5A03C" transform="rotate(-14 0 7.5)"/>
+              <path d="M3.9 -9c4.5 1 7 4.5 5.8 9" stroke="#F5A03C" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+            </g>
+            <circle cx="86" cy="14" r="2" fill="#3FA372" opacity=".8"/>
+          </svg>
+          <div class="nm">獅子笛</div><div class="yomi">ししぶえ</div>
+        </div>
+      </div>
+
+      <div class="counter">
+        <span class="cnt">まだ選ばれていません</span>
+      </div>
+
+      <label class="field tabi-field">
+        <span class="lab">足のサイズ（足袋）<i class="req">必須</i></span>
+        <div class="select-wrap">
+          <select class="tabiSize">
+            <option value="" selected disabled>選ぶ</option>
+            <option>18.0cm</option><option>18.5cm</option>
+            <option>19.0cm</option><option>19.5cm</option>
+            <option>20.0cm</option><option>20.5cm</option>
+            <option>21.0cm</option><option>21.5cm</option>
+            <option>22.0cm</option><option>22.5cm</option>
+            <option>23.0cm</option><option>23.5cm</option>
+            <option>24.0cm</option><option>24.5cm</option>
+            <option>25.0cm</option><option>25.5cm</option>
+            <option>26.0cm</option><option>26.5cm</option>
+            <option>27.0cm</option><option>27.5cm</option>
+            <option>28.0cm</option>
+          </select>
+        </div>
+        <p class="tabi-note">獅子舞は足袋を履いて舞います。わからない場合は普段の靴のサイズで大丈夫です</p>
+      </label>
+  </div>
+</template>
+
+<!-- ═══ 完了 ═══ -->
+<section class="done" id="done">
+  <svg viewBox="0 0 200 250">
+    <rect x="68" y="196" width="20" height="30" rx="10" fill="#1B1B1B"/>
+    <ellipse cx="70" cy="230" rx="21" ry="10" fill="#1B1B1B"/>
+    <rect x="112" y="196" width="20" height="30" rx="10" fill="#1B1B1B"/>
+    <ellipse cx="130" cy="230" rx="21" ry="10" fill="#1B1B1B"/>
+    <path d="M100 8C64 8 46 56 34 134c-5 34-13 62-20 78 46 15 126 15 172 0-7-16-15-44-20-78C154 56 136 8 100 8z" fill="#4E7C3A"/>
+    <g stroke="#FFF6E8" stroke-width="4" stroke-linecap="round" fill="none">
+      <path d="M36 162c-8-8-20-8-26-2M36 162c-10-2-20 4-22 14M36 162c-6 6-10 16-8 26M36 162c0 10 4 20 12 26"/>
+      <path d="M164 158c8-8 20-8 26-2M164 158c10-2 20 4 22 14M164 158c6 6 10 16 8 26M164 158c0 10-4 20-12 26"/>
+    </g>
+    <path d="M66 74C44 62 14 72 10 94c-2 13 20 17 39 7 11-6 19-17 17-27z" fill="#1B1B1B"/>
+    <path d="M134 74c22-12 52-2 56 20 2 13-20 17-39 7-11-6-19-17-17-27z" fill="#1B1B1B"/>
+    <path d="M100 58c-40 0-54 34-54 66 0 34 22 54 54 54s54-20 54-54c0-32-14-66-54-66z" fill="#E8483C"/>
+    <path d="M100 28l10 16 12-10 4 18 14-8v18l14-2-6 16 12 8-10 12c-14-6-32-6-50 0-18-6-36-6-50 0L40 92l12-8-6-16 14 2V52l14 8 4-18 12 10z" fill="#EFDFBB"/>
+    <!-- 笑った目 -->
+    <path d="M54 122c4-16 28-16 32 0M114 122c4-16 28-16 32 0" stroke="#1B1B1B" stroke-width="9" stroke-linecap="round" fill="none"/>
+    <path d="M44 92c10-16 34-18 48-6" stroke="#1B1B1B" stroke-width="11" stroke-linecap="round" fill="none"/>
+    <path d="M156 92c-10-16-34-18-48-6" stroke="#1B1B1B" stroke-width="11" stroke-linecap="round" fill="none"/>
+    <rect x="50" y="144" width="100" height="36" rx="4" fill="#F2C94C"/>
+    <g stroke="#1B1B1B" stroke-width="3">
+      <path d="M50 162h100M70 144v36M90 144v36M110 144v36M130 144v36"/>
+    </g>
+    <path d="M100 118c-12 0-18 8-18 16-12-2-20 6-16 14 5 9 22 9 28-1 3 4 9 4 12 0 6 10 23 10 28 1 4-8-4-16-16-14 0-8-6-16-18-16z" fill="#8A5A34"/>
+    <ellipse cx="78" cy="142" rx="6.5" ry="5.5" fill="#1B1B1B"/>
+    <ellipse cx="122" cy="142" rx="6.5" ry="5.5" fill="#1B1B1B"/>
+    <path d="M46 176c20-6 34 14 54 14s34-20 54-14c8 3 8 16 0 19-20 7-34-3-54-1s-36 10-52 1c-8-4-8-16-2-19z" fill="#E8483C"/>
+  </svg>
+  <h2 id="doneTitle">受け付けました！</h2>
+  <p id="doneMsg">お申し込みありがとうございます。</p>
+  <div class="recap" id="recap">
+    <div class="recap-ttl">お申し込みの内容</div>
+    <div class="recap-no" id="recapNo"></div>
+    <div id="recapList"></div>
+  </div>
+
+  <div class="cheer" id="cheer">
+    <svg class="cheer-lanterns" viewBox="0 0 120 30" aria-hidden="true">
+      <path d="M4 5h112" stroke="rgba(255,255,255,.5)" stroke-width="2" stroke-linecap="round"/>
+      <g>
+        <ellipse cx="24" cy="16" rx="7" ry="9" fill="#FFE066"/>
+        <path d="M17 13h14M17 19h14" stroke="#E8A81C" stroke-width="1"/>
+      </g>
+      <g>
+        <ellipse cx="60" cy="18" rx="8" ry="10" fill="#FFF6E8"/>
+        <path d="M52 15h16M52 21h16" stroke="#E4DCCC" stroke-width="1"/>
+      </g>
+      <g>
+        <ellipse cx="96" cy="16" rx="7" ry="9" fill="#FFE066"/>
+        <path d="M89 13h14M89 19h14" stroke="#E8A81C" stroke-width="1"/>
+      </g>
+    </svg>
+    <p>練習も当日も、<br>みんなで祭を盛り上げましょう！</p>
+  </div>
+
+  <div id="doneActions">
+    <button class="again" id="again">申し込み内容を直す</button><br>
+    <button class="again" id="cancelBtn" style="margin-top:12px">申し込みを取り下げる</button>
+  </div>
+  <button class="again" id="newBtn" hidden>新しく申し込む</button>
+</section>
+
+</div>
+
+<script>
+/* ═══════════ GAS の接続先（ここ1箇所だけ） ═══════════
+   GASを更新したら「デプロイを管理 > 編集 > 新バージョン」で再デプロイする。
+   「新しいデプロイ」だとURLが変わるので使わない */
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbw_20hWljp3eQfAbeuf08zX1cOmiu0w1ZCDf-1TkoDpnPzL5YWfxB7a6ZNkUmJf3IX-BQ/exec';
+
+const $ = id => document.getElementById(id);
+
+/* JSONP 通信：<script>タグを差し込み、コールバックで結果を受け取る。
+   15秒応答がない／読み込めない場合は失敗として扱う */
+function jsonp(params, timeoutMs){
+  return new Promise((resolve, reject)=>{
+    const cb = '__cb' + Date.now() + Math.floor(Math.random()*1e6);
+    const s = document.createElement('script');
+    let timer;
+    const cleanup = ()=>{
+      clearTimeout(timer);
+      window[cb] = function(){};   // 遅れて届いた応答でエラーにならないよう空関数にしておく
+      s.remove();
+    };
+    window[cb] = data => { cleanup(); resolve(data); };
+    s.onerror = ()=>{ cleanup(); reject(new Error('load_error')); };
+    timer = setTimeout(()=>{ cleanup(); reject(new Error('timeout')); }, timeoutMs || 15000);
+    const q = Object.keys(params)
+      .map(k => encodeURIComponent(k) + '=' + encodeURIComponent(params[k])).join('&');
+    s.src = GAS_URL + '?' + q + '&callback=' + cb;
+    document.body.appendChild(s);
+  });
+}
+
+/* 送る内容は UTF-8 → Base64（URLが短くなる。日本語をそのまま送るより約半分） */
+function b64url(str){
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  bytes.forEach(b => { bin += String.fromCharCode(b); });
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_');
+}
+const callGas = (action, obj) => jsonp({ action, p: b64url(JSON.stringify(obj)) }, 15000);
+
+/* localStorage は使えない環境（プライベートブラウズ等）でも落ちないようにする */
+const LS_DRAFT = 'ohg_draft_v1';   // 送信前の下書き
+const LS_ENTRY = 'ohg_entry_v1';   // 送信済みの申込（受付番号と合言葉）
+const lsGet = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch(e){ return null; } };
+const lsSet = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+const lsDel = k => { try { localStorage.removeItem(k); } catch(e){} };
+
+/* 合言葉：推測されない長さの乱数（256ビット）。スマホにだけ保存し、URLには載せない */
+function newToken(){
+  const a = new Uint8Array(32);
+  crypto.getRandomValues(a);
+  let bin = '';
+  a.forEach(b => { bin += String.fromCharCode(b); });
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+
+/* 全角英数字→半角（電話番号の形式チェック用。最終的な正規化はGAS側でも行う） */
+const toHalfAlnum = s => String(s || '')
+  .replace(/[０-９Ａ-Ｚａ-ｚ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+const normTel = s => toHalfAlnum(s).replace(/[－‐‑–—―ーｰ−]/g, '-').replace(/\s+/g, '');
+
+const esc = s => String(s).replace(/[&<>"']/g,
+  c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ═══════════ 祭の年と、生年月日の受付範囲 ═══════════
+   設定シートの本祭日から計算する（HTMLに年を書かない）。
+   読めない場合は「5月以降なら翌年の祭」とみなす。
+   範囲は「小2〜高3」を、申込時点の学年・4月からの新学年のどちらで
+   入力されても通るよう、両方を含む幅にしている */
+let festYear = (()=>{ const d = new Date(); return d.getMonth() >= 4 ? d.getFullYear() + 1 : d.getFullYear(); })();
+const bdRange = () => ({ min: `${festYear - 20}-04-02`, max: `${festYear - 7}-04-01` });
+function applyBdRange(root){
+  const r = bdRange();
+  root.querySelectorAll('.kid-bd').forEach(i => { i.min = r.min; i.max = r.max; });
+}
+
+/* ═══════════ 設定シートの反映 ═══════════
+   読めなかった場合は、HTMLに書いてある表示（既定値）のまま */
+const WD = ['日','月','火','水','木','金','土'];
+function parseYmd(s){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+  return m ? { y:+m[1], m:+m[2], d:+m[3] } : null;
+}
+function dayLabel(p, override){
+  return override || WD[new Date(p.y, p.m - 1, p.d).getDay()];
+}
+function applyConfig(c){
+  const fest = parseYmd(c.festivalDate);
+  if (fest) {
+    festYear = fest.y;
+    applyBdRange(document);
+    $('chipFest').textContent =
+      `令和${fest.y - 2018}年${fest.m}月${fest.d}日(${dayLabel(fest, c.festivalDow)}) 本祭`;
+  }
+  const dl = parseYmd(c.deadline);
+  if (dl) {
+    $('chipDeadline').textContent = `申込 ${dl.m}月${dl.d}日(${dayLabel(dl)})まで`;
+  }
+  if (c.contact) $('contactTel').textContent = c.contact;
+  if (c.closed) showClosed(c.closedMessage);   // 締切の判定はGAS（サーバーの時計）で行う
+}
+
+/* 締切後・受付停止中：入力欄と送信ボタンを隠して文言を出す */
+let isClosed = false;
+function showClosed(msg){
+  isClosed = true;
+  if (msg) $('closedMsg').textContent = msg;
+  document.querySelectorAll('#form .step').forEach(el => { el.hidden = true; });
+  $('send').hidden = true;
+  $('sendErr').hidden = true;
+  $('closed').hidden = false;
+  $('doneActions').hidden = true;   // 締切後は確認のみ（修正・取り下げは不可）
+}
+
+/* ═══════════ きょうだいカード ═══════════ */
+const kidsBox = $('kids');
+const kidTpl  = $('kidTpl');
+const addBtn  = $('addKid');
+const MAX_KIDS = 6;
+
+function paintKid(kid){
+  const picked = kid.dataset.picked || '';
+  kid.querySelectorAll('.card').forEach(c=>{
+    const on = c.dataset.name === picked;
+    c.classList.toggle('on', on);
+    c.setAttribute('aria-checked', on);
+    c.querySelector('.rank').textContent = on ? '決定！' : '';
+  });
+  kid.querySelector('.cnt').textContent =
+    picked ? picked + ' を選択中' : 'まだ選ばれていません';
+  kid.querySelector('.tabi-field').classList.toggle('show', picked === '獅子舞');
+}
+
+function renumber(){
+  const list = [...kidsBox.children];
+  list.forEach((k,i)=>{
+    k.querySelector('.kid-no').textContent = (i+1) + '人目';
+    k.querySelector('.kid-del').style.display = list.length > 1 ? '' : 'none';
+  });
+  addBtn.style.display = list.length >= MAX_KIDS ? 'none' : '';
+}
+
+function addKid(){
+  const kid = kidTpl.content.firstElementChild.cloneNode(true);
+
+  kid.querySelectorAll('.card').forEach(c=>{
+    const pick = ()=>{
+      kid.dataset.picked =
+        (kid.dataset.picked === c.dataset.name) ? '' : c.dataset.name;
+      paintKid(kid);
+      clearCardsErr(kid);
+    };
+    c.addEventListener('click', pick);
+    c.addEventListener('keydown', e=>{
+      if(e.key===' '||e.key==='Enter'){ e.preventDefault(); pick(); }
+    });
+  });
+
+  kid.querySelector('.kid-del').addEventListener('click', ()=>{
+    kid.remove();
+    renumber();
+  });
+
+  applyBdRange(kid);
+  kidsBox.appendChild(kid);
+  paintKid(kid);
+  renumber();
+  return kid;
+}
+
+addBtn.addEventListener('click', ()=>{
+  const kid = addKid();
+  kid.scrollIntoView({behavior:'smooth', block:'center'});
+});
+
+/* ═══════════ 入力チェック ═══════════ */
+function markErr(el, msg, after){
+  el.classList.add('is-err');
+  const p = document.createElement('p');
+  p.className = 'err-msg';
+  p.textContent = msg;
+  if (after) after.after(p);
+  else el.closest('.field').appendChild(p);
+}
+function clearErr(el){
+  if (!el || !el.classList || !el.classList.contains('is-err')) return;
+  el.classList.remove('is-err');
+  const f = el.closest('.field');
+  if (f) f.querySelectorAll('.err-msg').forEach(x => x.remove());
+}
+function clearCardsErr(kid){
+  const cards = kid.querySelector('.cards');
+  if (!cards.classList.contains('is-err')) return;
+  cards.classList.remove('is-err');
+  const next = kid.querySelector('.counter').nextElementSibling;
+  if (next && next.classList.contains('err-msg')) next.remove();
+}
+function clearAllErr(){
+  document.querySelectorAll('#form .err-msg').forEach(x => x.remove());
+  document.querySelectorAll('#form .is-err').forEach(x => x.classList.remove('is-err'));
+}
+// 触れた欄のエラー表示だけ解除する
+$('form').addEventListener('input',  e => clearErr(e.target));
+$('form').addEventListener('change', e => clearErr(e.target));
+
+function validate(){
+  clearAllErr();
+  const errs = [];
+  const need = (el, msg) => {
+    if (!el.value.trim()) { markErr(el, msg); errs.push(el); return false; }
+    return true;
+  };
+
+  need($('pName'), '入力してください');
+  need($('pGroup'), '選んでください');
+  need($('pAddress'), '入力してください');
+  const tel = $('pTel');
+  if (need(tel, '入力してください')) {
+    const t = normTel(tel.value);
+    if (!/^[0-9-]+$/.test(t) || !/^\d{10,11}$/.test(t.replace(/-/g, ''))) {
+      markErr(tel, '電話番号を確認してください'); errs.push(tel);
+    }
+  }
+
+  const r = bdRange();
+  [...kidsBox.children].forEach(k => {
+    need(k.querySelector('.kid-name'), '入力してください');
+    need(k.querySelector('.kid-grade'), '選んでください');
+    const bd = k.querySelector('.kid-bd');
+    if (bd.validity && bd.validity.badInput) {
+      // 年・月だけ入れて日が空いているなど、途中までの入力
+      markErr(bd, '日付を最後まで入力してください'); errs.push(bd);
+    } else if (need(bd, '入力してください') && (bd.value < r.min || bd.value > r.max)) {
+      markErr(bd, '生年月日を確認してください'); errs.push(bd);
+    }
+    const picked = k.dataset.picked || '';
+    if (!picked) {
+      const cards = k.querySelector('.cards');
+      markErr(cards, '演目を選んでください', k.querySelector('.counter'));
+      errs.push(cards);
+    } else if (picked === '獅子舞') {
+      need(k.querySelector('.tabiSize'), '足袋のサイズを選んでください');
+    }
+  });
+  return errs;
+}
+
+/* ═══════════ 入力内容の読み書き ═══════════ */
+const val = id => $(id).value.trim();
+
+function buildData(){
+  return {
+    parent: {
+      name:    val('pName'),
+      group:   $('pGroup').value,
+      address: val('pAddress'),
+      tel:     val('pTel'),
+      note:    val('pNote')
+    },
+    kids: [...kidsBox.children].map(k => ({
+      name:     k.querySelector('.kid-name').value.trim(),
+      kana:     k.querySelector('.kid-kana').value.trim(),
+      grade:    k.querySelector('.kid-grade').value,
+      birthday: k.querySelector('.kid-bd').value,
+      enmoku:   k.dataset.picked || '',
+      tabi:     (k.dataset.picked === '獅子舞') ? k.querySelector('.tabiSize').value : ''
+    }))
+  };
+}
+
+// 入力欄に内容を入れる（下書きの復元・修正画面で使う）。空なら白紙に戻す
+function fillForm(data){
+  const p = (data && data.parent) || {};
+  $('pName').value = p.name || '';
+  $('pGroup').value = p.group || '';
+  $('pAddress').value = p.address || '';
+  $('pTel').value = p.tel || '';
+  $('pNote').value = p.note || '';
+  kidsBox.innerHTML = '';
+  const kids = (data && Array.isArray(data.kids) && data.kids.length) ? data.kids : [{}];
+  kids.slice(0, MAX_KIDS).forEach(x => {
+    const k = addKid();
+    k.querySelector('.kid-name').value  = x.name || '';
+    k.querySelector('.kid-kana').value  = x.kana || '';
+    k.querySelector('.kid-grade').value = x.grade || '';
+    k.querySelector('.kid-bd').value    = x.birthday || '';
+    k.querySelector('.tabiSize').value  = x.tabi || '';
+    k.dataset.picked = x.enmoku || '';
+    paintKid(k);
+  });
+  clearAllErr();
+}
+
+/* ═══════════ 画面の切り替え ═══════════ */
+let mode = 'new';          // new: 新規 / edit: 送信済みの申込を直している
+let shownData = null;      // 完了画面に出している内容（「直す」で入力欄に戻す）
+
+function setMode(m){
+  mode = m;
+  $('send').textContent = (m === 'edit') ? 'この内容で保存する' : 'この内容で申し込む';
+}
+
+function showForm(){
+  $('done').classList.remove('show');
+  $('hero').style.display='';
+  $('curtain').style.display='';
+  $('form').style.display='';
+  $('sendErr').hidden = true;
+  window.scrollTo({top:0});
+}
+
+const DONE_TEXT = {
+  new:       ['受け付けました！',     'お申し込みありがとうございます。'],
+  saved:     ['保存しました！',       '申し込み内容を直しました。'],
+  existing:  ['お申し込み済みです',   '前回のお申し込み内容です。'],
+  cancelled: ['取り下げました',       'お申し込みを取り下げました。']
+};
+
+// 完了画面（申込後・修正後・前回の申込の確認・取り下げ後で文言を切り替える）
+function showDone(kind, data, receipt){
+  const t = DONE_TEXT[kind];
+  $('doneTitle').textContent = t[0];
+  $('doneMsg').textContent = (kind === 'existing' && isClosed)
+    ? '前回のお申し込み内容です。受付は終了したため、確認のみできます。' : t[1];
+
+  const cancelled = (kind === 'cancelled');
+  $('recap').hidden = cancelled;
+  $('cheer').hidden = cancelled;
+  $('doneActions').hidden = cancelled || isClosed;
+  $('newBtn').hidden = !cancelled;
+  resetCancelBtn();
+
+  if (!cancelled) {
+    shownData = data;
+    $('recapNo').textContent = receipt ? '受付番号 ' + receipt : '';
+    $('recapList').innerHTML = (data.kids || []).map((k,i)=>{
+      const name  = k.name || (i+1)+'人目';
+      const enm   = k.enmoku || '未選択';
+      const tabiTxt = (enm === '獅子舞' && k.tabi) ? '　足袋 ' + esc(k.tabi) : '';
+      return `<div class="recap-row">${esc(name)}${k.grade ? '（'+esc(k.grade)+'）' : ''}` +
+             `<span>${esc(enm)}</span>${tabiTxt}</div>`;
+    }).join('');
+  }
+  $('hero').style.display='none';
+  $('curtain').style.display='none';
+  $('form').style.display='none';
+  $('done').classList.add('show');
+  window.scrollTo({top:0});
+}
+
+/* ═══════════ 送信（新規・修正） ═══════════ */
+function newSubmitId(){
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return Date.now().toString(36) + Math.random().toString(36).slice(2);
+}
+
+/* 同じ内容を送り直すときは同じ送信IDを使う。
+   → 1回目が実は届いていても、GASは前回の受付番号を返すだけで行は増えない */
+let lastSent = null;   // { fp: 内容の指紋, id: 送信ID, token: 合言葉 }
+let sending = false;
+
+function setSending(on){
+  sending = on;
+  $('send').disabled = on;
+  $('retry').disabled = on;
+  if (on) $('send').textContent = '送信中…';
+  else setMode(mode);
+}
+
+function showSendErr(msg){
+  $('sendErrMsg').innerHTML = msg ||
+    '送信できませんでした。<br>電波の良い場所でもう一度お試しください';
+  $('sendErr').hidden = false;
+  $('sendErr').scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+function doSend(){
+  if (sending) return;
+  const data = buildData();
+  lsSet(LS_DRAFT, { data, sent: lastSent, mode });   // 押した瞬間に下書き保存
+  $('sendErr').hidden = true;
+
+  const errs = validate();
+  if (errs.length) {
+    errs[0].scrollIntoView({behavior:'smooth', block:'center'});
+    if (errs[0].focus && errs[0].tagName !== 'DIV') errs[0].focus({preventScroll:true});
+    return;
+  }
+
+  const entry = lsGet(LS_ENTRY);
+  if (mode === 'edit' && !(entry && entry.token)) setMode('new');
+
+  const fp = mode + JSON.stringify(data);
+  if (!lastSent || lastSent.fp !== fp) {
+    lastSent = { fp, id: newSubmitId(), token: mode === 'edit' ? entry.token : newToken() };
+  }
+  lsSet(LS_DRAFT, { data, sent: lastSent, mode });
+
+  const sendMode = mode;
+  const body = Object.assign({}, data, { submitId: lastSent.id, token: lastSent.token });
+
+  setSending(true);
+  callGas(sendMode === 'edit' ? 'update' : 'submit', body)
+    .then(r => {
+      // GASが書き込みと確認を終えて受付番号を返したときだけ完了画面へ進む
+      if (r && r.ok && r.receipt) {
+        lsSet(LS_ENTRY, { receipt: r.receipt, token: lastSent.token });
+        lsDel(LS_DRAFT);
+        setMode('edit');   // 以後「直す」で入力欄に戻ったときは修正として保存する
+        showDone(sendMode === 'edit' ? 'saved' : 'new', data, r.receipt);
+        return;
+      }
+      if (r && r.error === 'closed') { showClosed(r.message); return; }
+      if (r && r.error === 'invalid') {
+        showSendErr('入力内容に確認が必要な箇所があります。<br>内容を見直して、もう一度お送りください');
+        return;
+      }
+      if (r && r.error === 'not_found') {
+        lsDel(LS_ENTRY);
+        setMode('new');
+        lastSent = null;
+        showSendErr('前回のお申し込みが見つかりませんでした。<br>お手数ですが、若連中までお問い合わせください');
+        return;
+      }
+      showSendErr();
+    })
+    .catch(() => showSendErr())
+    .finally(() => setSending(false));
+}
+
+$('send').addEventListener('click', doSend);
+$('retry').addEventListener('click', doSend);
+
+/* 「申し込み内容を直す」：完了画面の内容を入力欄に戻して修正モードにする */
+$('again').addEventListener('click', ()=>{
+  fillForm(shownData);
+  setMode('edit');
+  showForm();
+});
+
+/* ═══════════ 取り下げ（2回押しで確定。ブラウザの確認ダイアログは使わない） ═══════════ */
+let cancelArmed = false, cancelTimer = null;
+function resetCancelBtn(){
+  cancelArmed = false;
+  clearTimeout(cancelTimer);
+  $('cancelBtn').disabled = false;
+  $('cancelBtn').textContent = '申し込みを取り下げる';
+}
+$('cancelBtn').addEventListener('click', ()=>{
+  const entry = lsGet(LS_ENTRY);
+  if (!entry || !entry.token) return;
+  if (!cancelArmed) {
+    cancelArmed = true;
+    $('cancelBtn').textContent = 'もう一度押すと取り下げます';
+    cancelTimer = setTimeout(resetCancelBtn, 6000);
+    return;
+  }
+  clearTimeout(cancelTimer);
+  $('cancelBtn').disabled = true;
+  $('cancelBtn').textContent = '取り下げ中…';
+  callGas('cancel', { token: entry.token })
+    .then(r => {
+      if (r && r.ok) {
+        lsDel(LS_ENTRY); lsDel(LS_DRAFT);
+        lastSent = null;
+        showDone('cancelled');
+        return;
+      }
+      if (r && r.error === 'closed') { isClosed = true; $('doneActions').hidden = true; return; }
+      throw new Error('cancel_failed');
+    })
+    .catch(() => {
+      cancelArmed = false;
+      $('cancelBtn').disabled = false;
+      $('cancelBtn').textContent = '取り下げできませんでした。もう一度押してください';
+    });
+});
+
+/* 取り下げ後「新しく申し込む」：白紙の入力欄に戻す */
+$('newBtn').addEventListener('click', ()=>{
+  fillForm(null);
+  setMode('new');
+  lastSent = null;
+  showForm();
+});
+
+/* ═══════════ 起動 ═══════════ */
+(function start(){
+  const draft = lsGet(LS_DRAFT);
+  const entry = lsGet(LS_ENTRY);
+
+  // 送信途中の下書きがあれば、それを優先して入力欄に戻す
+  if (draft && draft.data && Array.isArray(draft.data.kids) && draft.data.kids.length) {
+    fillForm(draft.data);
+    if (draft.sent) lastSent = draft.sent;
+    setMode(draft.mode === 'edit' && entry && entry.token ? 'edit' : 'new');
+  } else {
+    addKid();
+  }
+
+  const configP = jsonp({ action:'config' })
+    .then(r => { if (r && r.ok && r.config) applyConfig(r.config); })
+    .catch(err => console.warn('設定の取得に失敗（既定値で表示）', err));
+
+  // 同じスマホで前回申し込んでいれば「お申し込み済み」の画面を出す
+  if (!draft && entry && entry.token) {
+    $('form').style.visibility = 'hidden';   // 確認が終わるまで入力欄をちらつかせない
+    callGas('lookup', { token: entry.token })
+      .then(r => configP.then(() => r))
+      .then(r => {
+        if (r && r.ok && r.found) {
+          if (r.closed) showClosed();
+          setMode('edit');
+          showDone('existing', r.data, r.receipt);
+        } else if (r && r.ok) {
+          lsDel(LS_ENTRY);   // 取り下げ済み・削除済みなら通常の入力画面
+        }
+      })
+      .catch(err => console.warn('前回の申込の確認に失敗', err))
+      .finally(() => { $('form').style.visibility = ''; });
+  }
+})();
+</script>
+</body>
+</html>
