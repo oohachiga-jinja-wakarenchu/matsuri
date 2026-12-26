@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>村回りマップ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="村回りマップ">
+<!-- 地図を動かす部品（Leaflet）。integrity は「中身がすり替わっていないか」の確認用 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
+<style>
+/* 色：獅子舞の胴幕の緑、獅子頭の朱、紙の白 */
+:root{color-scheme:light;--green:#1c4a35;--red:#c22d1c;--ink:#1b211d;--paper:#fffdf8;--line:#d5d2c6;--soft:#efece1}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;height:100dvh;background:var(--paper);color:var(--ink);font:16px/1.5 "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
+button,input,textarea{font:inherit;color:inherit;touch-action:manipulation}
+button{min-height:48px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:700;cursor:pointer}
+button:disabled{opacity:.6}
+:focus-visible{outline:3px solid #1467c8;outline-offset:2px}
+h1,h2,p{margin:0}
+
+header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;padding-top:calc(8px + env(safe-area-inset-top,0px));color:#fff;background-color:var(--green);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' fill='none' stroke='%23fff' stroke-opacity='.17' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M4 40c10 0 20-6 20-16a8 8 0 1 0-8 8 4 4 0 0 0 4-4M32 54c10 0 20-6 20-16a8 8 0 1 0-8 8 4 4 0 0 0 4-4'/%3E%3C/svg%3E")}
+h1{font-size:20px;line-height:1.3}
+header button{background:#fff;color:var(--green);border:0;white-space:nowrap}
+#practiceNote{flex:none;padding:8px 14px;background:#ffe9a8;font-size:14px}
+
+#mapWrap{flex:1 1 0;position:relative;min-height:120px}
+#map{position:absolute;inset:0;z-index:0;background:#e9e6da}
+#cross{display:none;position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;pointer-events:none;z-index:650}
+/* ＋は、地図が出ている画面でははじめから見せる。＋に重なる札や名前だけ引っこめ、家を見やすくする */
+.cross #cross{display:block}
+.cross .mark.under b,.cross .grp.under{display:none}
+.cross .mark.under i{transform:scale(.6);opacity:.85}
+/* つけた印の場所を直している間：さらに地図を広くする */
+.aiming #practiceNote,.aiming #shareBar,.aiming #toAll,.aiming .grp,.aiming .mark b{display:none}
+.aiming .mark i{transform:scale(.6);opacity:.85}
+#mapButtons{position:absolute;right:10px;top:10px;z-index:700;display:flex;flex-direction:column;gap:10px}
+#mapButtons button{min-width:64px;box-shadow:0 1px 4px #0005}
+.leaflet-bar a{width:44px!important;height:44px!important;line-height:44px!important;font-size:22px!important}
+.leaflet-control-attribution{font-size:12px!important}
+
+/* 印：赤い丸＝名前あり、白い丸＝名前がまだ */
+.mark i{position:absolute;left:-19px;top:-19px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:700 16px/1 system-ui,sans-serif;background:#fff;color:var(--red);border:3px solid var(--red);box-shadow:0 1px 4px #0007}
+.mark.named i{background:var(--red);color:#fff;border-color:#fff}
+.mark.wait i{border-style:dashed;border-color:#ffc400}
+.mark.now i{outline:4px solid #ffc400}
+.mark b{position:absolute;top:22px;left:0;transform:translateX(-50%);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 6px;border-radius:5px;background:#fffffff0;font-size:13px;line-height:1.5}
+.far .mark b{display:none}
+/* グループの位置：緑の札。30分より古いと灰色 */
+.grp span{position:absolute;left:0;bottom:9px;transform:translateX(-50%);padding:4px 9px;border-radius:7px;background:var(--green);color:#fff;font:700 13px/1.35 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif;text-align:center;white-space:nowrap;box-shadow:0 1px 5px #0007}
+.grp span::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:var(--green)}
+.grp.old span{background:#5d625b}.grp.old span::after{border-top-color:#5d625b}
+.grp small{display:block;font-size:13px;font-weight:400}
+#shareBar{flex:none;display:flex;gap:10px;align-items:center;padding:6px 14px;background:var(--soft);border-bottom:1px solid var(--line)}
+#shareOpen{flex:1 1 auto;text-align:left;border:0;background:none;padding:4px 0;font-size:15px;line-height:1.35}
+#shareOpen small{display:block;font-size:13px;font-weight:400}
+#shareNow{flex:none;white-space:nowrap}
+#groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#groups button{text-align:left;line-height:1.35}
+#groups button.on{background:var(--green);color:#fff;border-color:var(--green)}
+#groups small{display:block;font-size:13px;font-weight:400}
+
+.panel{flex:none;padding:12px 14px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--paper);max-height:64dvh;overflow-y:auto}
+.panel>*+*{margin-top:10px}
+.row{display:flex;gap:10px}.row>*{flex:1 1 0}
+.big{width:100%;min-height:72px;border:0;background:var(--red);color:#fff;font-size:22px}
+.go{border:0;background:var(--green);color:#fff}
+.del{color:var(--red)}
+.note{font-size:14px}
+.note:empty{display:none}
+.warn{padding:8px 10px;border-radius:8px;background:#ffe9a8;font-size:14px}
+h2{font-size:18px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+label{display:block;font-size:14px;font-weight:700}
+input[type=text],textarea{display:block;width:100%;margin-top:4px;padding:10px 12px;border:1px solid #8d8b80;border-radius:8px;background:#fff;font-size:17px;font-weight:400}
+textarea{height:76px;resize:none}
+#rows,#goneRows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+#goneRows li{display:flex;align-items:center;gap:10px;padding:6px 2px;border-bottom:1px solid var(--line)}
+#goneRows div{flex:1 1 auto;overflow-wrap:anywhere}
+#goneRows span{display:block;font-size:14px;color:#53584f}
+#goneRows button{flex:none}
+summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.localBox .go{width:100%;margin-top:8px}
+#rows button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:10px 2px;font-weight:400}
+#rows b,#rows span{display:block;overflow-wrap:anywhere}
+#rows span{font-size:14px;color:#53584f}
+#toast{position:fixed;left:14px;right:14px;top:calc(72px + env(safe-area-inset-top,0px));z-index:900;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 14px;border-radius:10px;background:var(--ink);color:#fff}
+#toast button{color:var(--ink);white-space:nowrap}
+</style>
+</head>
+<body class="cross">
+
+<header>
+  <h1>村回りマップ</h1>
+  <button id="openList" type="button">一覧（<span id="count">0</span>）</button>
+</header>
+<p id="practiceNote" hidden><b>練習版です。</b>青い丸とほかのグループは見本です。つけた印は、どこにも送られません。</p>
+
+<div id="shareBar" hidden>
+  <button id="shareOpen" type="button"></button>
+  <button id="shareNow" type="button">送って更新</button>
+</div>
+
+<div id="mapWrap">
+  <div id="map" aria-label="地図"></div>
+  <svg id="cross" viewBox="0 0 76 76" fill="none" aria-hidden="true"><path d="M38 3v28M38 45v28M3 38h28M45 38h28" stroke="#fff" stroke-width="8"/><path d="M38 4v26M38 46v26M4 38h26M46 38h26" stroke="#c22d1c" stroke-width="4"/><circle cx="38" cy="38" r="3.5" fill="#c22d1c" stroke="#fff" stroke-width="1.5"/></svg>
+  <div id="mapButtons">
+    <button id="toMe" type="button">現在地</button>
+    <button id="layer" type="button">写真</button>
+    <button id="toAll" type="button" hidden>みんな</button>
+  </div>
+</div>
+
+<!-- 下の操作欄。5つのうち、いつも1つだけ見える -->
+<section class="panel" id="pMain">
+  <p class="warn" id="saveWarn" role="alert" hidden></p>
+  <p id="how"><b>地図を動かして、＋を家に合わせます。</b></p>
+  <p class="note" id="status" role="status"></p>
+  <button class="big" id="markHere" type="button">＋の場所に印をつける</button>
+</section>
+
+<section class="panel" id="pEdit" hidden>
+  <div class="head"><h2 id="editTitle"></h2><button class="go" id="editClose" type="button">地図に戻る</button></div>
+  <label>家の名前（後からでも大丈夫）<input type="text" id="fName" maxlength="60" autocomplete="off" enterkeyhint="done"></label>
+  <label>ひとことメモ<textarea id="fMemo" maxlength="400"></textarea></label>
+  <div class="row"><button id="editMove" type="button">場所を直す</button><button class="del" id="editDelete" type="button">この印を消す</button></div>
+</section>
+
+<section class="panel" id="pAim" hidden>
+  <p><b>地図を指で動かして、＋を家の真上に合わせてください。</b></p>
+  <p class="note" id="aimNote" role="status"></p>
+  <button class="big" id="aimOk" type="button">ここに決定</button>
+  <button id="aimCancel" type="button" style="width:100%">やめる</button>
+</section>
+
+<section class="panel" id="pList" hidden>
+  <div class="head"><h2>つけた印</h2><button class="go" id="listClose" type="button">地図に戻る</button></div>
+  <p class="note" id="listEmpty">まだ印がありません。</p>
+  <div class="localBox warn" hidden><span></span><button class="go" type="button">みんなに送る</button></div>
+  <ul id="rows"></ul>
+  <details id="goneBox" hidden><summary>消した印（<span id="goneCount">0</span>）</summary><ul id="goneRows"></ul></details>
+  <button id="shareStart" type="button" style="width:100%">印と位置をみんなで共有する</button>
+  <div id="backupBox">
+    <p class="note"><span id="whereKept"></span>控えには家の名前が入るので、渡す相手にご注意ください。</p>
+    <div class="row" style="margin-top:10px"><button id="backup" type="button">控えを保存</button><button id="restore" type="button">控えから戻す</button></div>
+    <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+  </div>
+</section>
+
+<section class="panel" id="pShare" hidden>
+  <div class="head"><h2>みんなと共有</h2><button class="go" id="shareClose" type="button">地図に戻る</button></div>
+  <p class="warn" id="shareWarn" role="alert" hidden></p>
+  <div id="shareSetup">
+    <p class="note">招待リンクを受け取った人は、それを開くだけで使えます。最初に準備する人だけ、ここに入力します。</p>
+    <label style="margin-top:10px">ウェブアプリのURL<input type="text" id="sUrl" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <label style="margin-top:10px">合言葉<input type="text" id="sKey" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <button class="go" id="shareConnect" type="button" style="width:100%;margin-top:10px">つなぐ</button>
+  </div>
+  <div id="shareReady">
+    <div class="localBox warn" style="margin-bottom:10px" hidden><span></span><button class="go" type="button">みんなに送る</button></div>
+    <p class="note"><b>このスマホのグループを選んでください。</b>選ぶと、画面を開いたときと印をつけたときに、今いる場所を1回だけ送ります。</p>
+    <div id="groups" style="margin-top:10px"></div>
+    <div class="row" style="margin-top:10px"><button id="shareLeave" type="button">位置を送らない</button><button id="shareInvite" type="button">招待リンクを送る</button></div>
+    <p class="note" style="margin-top:10px"><b>招待リンクを持っている人は全員、</b>みんなの位置と、印・家の名前・メモを見られます。印をつけたり、直したり、消したりもできます。位置は最後のものだけで、12時間たつと見えなくなります。印は残ります。</p>
+  </div>
+</section>
+
+<div id="toast" role="status" hidden><span id="toastText"></span><button id="toastUndo" type="button">元に戻す</button></div>
+
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+<script>
+{
+/* ============================================================
+   村回りマップ 試作品
+   1. 保存    … 印の一覧を iPhone の中（localStorage）に置く
+   2. 地図    … 国土地理院の地図を Leaflet で表示する
+   3. 現在地  … iPhone の位置情報をもらう
+   4. 印      … つける・書く・移す・消す
+   5. 控え    … ファイルに書き出す・戻す
+   6. 共有    … グループの位置と、つけた印を、みんなの地図に出す
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const practice = window.PRACTICE || null;            // 練習版のときだけ中身が入る
+
+/* ---------- 1. 保存 ---------- */
+const KEY = practice ? 'muramawari.practice.v1' : 'muramawari.marks.v1';
+const VIEW_KEY = KEY + '.view';
+
+// 1つの印 = { id, no:番号, lat:緯度, lng:経度, name, memo, t:つけた時刻, u:直した時刻, by:直したグループ,
+//            s:1なら共有する印／0ならこのスマホだけの印, d:まだ送れていない項目（中身は変える前の値）, gone:消した時刻 }
+const FIELDS = ['lat', 'lng', 'name', 'memo', 't', 'gone'];
+const cleanMark = m => m && Number.isFinite(m.lat) && Number.isFinite(m.lng) && Math.abs(m.lat) <= 85 && Math.abs(m.lng) <= 180 && m.id ? {
+  id: String(m.id), no: Number(m.no) || 0, lat: m.lat, lng: m.lng,
+  name: String(m.name || '').slice(0, 60), memo: String(m.memo || '').slice(0, 400),
+  t: Number(m.t) || 0, u: Number(m.u) || 0, by: String(m.by || '').slice(0, 40), gone: Number(m.gone) || 0,
+  s: (m.s === undefined ? practice : m.s) ? 1 : 0,
+  d: Object.fromEntries(FIELDS.filter(f => m.d && f in m.d).map(f => [f, m.d[f]]))
+} : null;
+
+function load() {
+  try {
+    const saved = localStorage.getItem(KEY);
+    if (saved === null) return practice ? practice.samples.map(cleanMark) : [];
+    return JSON.parse(saved).map(cleanMark).filter(Boolean);
+  } catch (e) { return []; }
+}
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(marks));
+    $('saveWarn').hidden = true;
+    return true;
+  } catch (e) {
+    $('saveWarn').textContent = 'この画面では印を保存できません。プライベートブラウズを切って、開き直してください。';
+    $('saveWarn').hidden = false;
+    return false;
+  }
+}
+let marks = load();
+const alive = () => marks.filter(m => !m.gone);        // 消していない印
+const waiting = () => marks.filter(m => m.s && Object.keys(m.d).length);   // まだ送れていない変更がある印
+const onlyHere = () => linked() ? marks.filter(m => !m.s && !m.gone) : []; // 共有しているのに、このスマホだけにある印
+
+/* ---------- 画面の切りかえ ---------- */
+let editing = null;                                   // いま開いている印の id
+const panels = ['pMain', 'pEdit', 'pAim', 'pList', 'pShare'];
+function show(name) {
+  panels.forEach(p => { $(p).hidden = p !== name; });
+  document.body.classList.toggle('aiming', name === 'pAim');
+  document.body.classList.toggle('cross', hasMap && (name === 'pMain' || name === 'pAim'));
+  if (name !== 'pMain') settle();                     // ほかの画面にいる間は、地図をひとりでに動かさない
+  else if (hasMap && !located) locate();              // 招待の画面から始まったとき
+  if (name === 'pMain' || name === 'pList' || name === 'pShare') { editing = null; draw(); }
+}
+let toastTimer = 0, undo = null;
+function toast(text, undoFn) {
+  $('toastText').textContent = text;
+  undo = undoFn || null;
+  $('toastUndo').hidden = !undo;
+  $('toast').hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $('toast').hidden = true; }, undo ? 8000 : 4000);
+}
+$('toastUndo').onclick = () => { $('toast').hidden = true; if (undo) undo(); undo = null; };
+
+/* ---------- 2. 地図 ---------- */
+const hasMap = typeof L !== 'undefined';
+let map = null, markLayer = null, groupLayer = null, zooming = false;
+if (hasMap) {
+  const credit = '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>';
+  let view = { lat: 36.1410, lng: 137.2515, z: 16 };  // はじめて開いたときは高山駅
+  try { view = JSON.parse(localStorage.getItem(VIEW_KEY)) || view; } catch (e) {}
+
+  if (practice) {
+    // 練習版：高山駅まわりの地図の画像を1枚だけ敷く
+    map = L.map('map', { minZoom: 17, maxZoom: 20, maxBounds: practice.bounds, maxBoundsViscosity: 1 }).setView(practice.start, 19);
+    L.imageOverlay(practice.image, practice.bounds, { attribution: credit + '（標準地図）に印を追記して表示' }).addTo(map);
+    $('practiceNote').hidden = false;
+    $('layer').hidden = true;
+    $('backupBox').textContent = '練習版の印は消えることがあります。本番版では、控えの保存もここからできます。';
+    $('backupBox').className = 'note';
+  } else {
+    map = L.map('map', { maxZoom: 20 }).setView([view.lat, view.lng], view.z);
+    const tile = (kind, ext, name) => L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/' + kind + '/{z}/{x}/{y}.' + ext,
+      { minZoom: 5, maxZoom: 20, maxNativeZoom: 18, attribution: credit + '（' + name + '）に印を追記して表示' });
+    const plain = tile('std', 'png', '標準地図'), photo = tile('seamlessphoto', 'jpg', '写真');
+    plain.addTo(map);
+    $('layer').onclick = () => {
+      const toPhoto = map.hasLayer(plain);
+      map.removeLayer(toPhoto ? plain : photo);
+      (toPhoto ? photo : plain).addTo(map);
+      $('layer').textContent = toPhoto ? '地図' : '写真';
+    };
+    let told = false;
+    [plain, photo].forEach(layer => layer.on('tileerror', () => {
+      if (!told) { told = true; toast('地図の絵を読み込めません。電波が弱くても、印はつけられます。'); }
+    }));
+    map.on('moveend', () => {
+      const c = map.getCenter();
+      try { localStorage.setItem(VIEW_KEY, JSON.stringify({ lat: c.lat, lng: c.lng, z: map.getZoom() })); } catch (e) {}
+    });
+  }
+  map.attributionControl.setPrefix('');
+  markLayer = L.layerGroup().addTo(map);
+  groupLayer = L.layerGroup().addTo(map);
+  const far = () => $('map').classList.toggle('far', map.getZoom() < 17);  // 引いた地図では名前を隠す
+  map.on('zoomend', far); far();
+  map.on('move zoomend', clearCross);
+  map.on('zoomanim', () => { zooming = true; });
+  map.on('zoomend', () => { zooming = false; });
+  if (window.ResizeObserver) { // 下の欄の高さが変わっても、地図の真ん中（＋の指す場所）は動かさない
+    const ro = new ResizeObserver(() => map.invalidateSize({ pan: true, animate: false })); ro.observe($('mapWrap')); }
+} else {
+  $('status').textContent = '地図の部品を読み込めませんでした。電波のある所で開き直してください。つけた印は消えていません。';
+  ['markHere', 'toMe', 'layer'].forEach(id => { $(id).disabled = true; });
+  $('how').hidden = true;
+  document.body.classList.remove('cross');
+}
+
+/* ＋に重なる印の名前とグループの札を引っこめる（＋から離れれば、また出る） */
+function clearCross() {
+  if (!markLayer || !groupLayer) return;
+  const mid = map.latLngToContainerPoint(map.getCenter());
+  const check = (layer, x, up, down) => layer.eachLayer(k => {
+    const p = map.latLngToContainerPoint(k.getLatLng()).subtract(mid), el = k.getElement();
+    if (el) el.classList.toggle('under', Math.abs(p.x) < x && p.y > -up && p.y < down);
+  });
+  check(markLayer, 100, 85, 60);
+  check(groupLayer, 85, 40, 95);
+}
+
+/* 印を地図と一覧に描き直す。家の名前は textContent で入れる（HTMLとして動かさないため） */
+const nameOf = m => m.name || '名前なし';
+const timeOf = m => new Date(m.t).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+function draw() {
+  const live = alive();
+  $('count').textContent = live.length;
+  if (markLayer) {
+    markLayer.clearLayers();
+    live.forEach(m => {
+      const box = document.createElement('div'), dot = document.createElement('i');
+      dot.textContent = m.no;
+      box.append(dot);
+      if (m.name) { const b = document.createElement('b'); b.textContent = m.name; box.append(b); }
+      const icon = L.divIcon({ html: box, iconSize: [0, 0], className: 'mark' + (m.name ? ' named' : '') + (linked() && (!m.s || 't' in m.d) ? ' wait' : '') + (m.id === editing ? ' now' : '') });
+      L.marker([m.lat, m.lng], { icon, title: m.no + '番 ' + nameOf(m), zIndexOffset: m.id === editing ? 1000 : 0 })
+        .on('click', () => { if ($('pAim').hidden) edit(m.id); }).addTo(markLayer);
+    });
+    clearCross();
+  }
+  $('listEmpty').hidden = live.length > 0;
+  $('rows').replaceChildren(...live.map(m => {
+    const li = document.createElement('li'), go = document.createElement('button'), b = document.createElement('b'), s = document.createElement('span');
+    go.type = 'button';
+    b.textContent = m.no + '番　' + nameOf(m);
+    s.textContent = [m.memo, timeOf(m), m.by, m.s && Object.keys(m.d).length ? 'まだ送れていません' : linked() && !m.s ? 'このスマホだけ' : ''].filter(Boolean).join('　');
+    go.append(b, s);
+    go.onclick = () => edit(m.id);
+    li.append(go);
+    return li;
+  }));
+  const gone = marks.filter(m => m.gone).sort((a, b) => b.gone - a.gone);   // まちがって消しても、ここから戻せる
+  $('goneBox').hidden = !gone.length;
+  $('goneCount').textContent = gone.length;
+  $('goneRows').replaceChildren(...gone.map(m => {
+    const li = document.createElement('li'), box = document.createElement('div'), s = document.createElement('span'), back = document.createElement('button');
+    s.textContent = [m.memo, m.by && m.by + 'が消しました'].filter(Boolean).join('　');
+    box.append(m.no + '番　' + nameOf(m), s);
+    back.type = 'button'; back.textContent = '戻す';
+    back.onclick = () => { change(m.id, { gone: 0 }); toast(m.no + '番の印を戻しました'); };
+    li.append(box, back);
+    return li;
+  }));
+  const here = onlyHere().length;
+  document.querySelectorAll('.localBox').forEach(b => { b.hidden = !here; b.firstElementChild.textContent = 'このスマホだけにある印が' + here + '件あります。家の名前とメモも一緒に送ります。'; });
+  if ($('whereKept')) $('whereKept').textContent = linked()
+    ? '印は、招待リンクを持っている人全員で共有しています。念のため、歩いた日は控えも残してください。'
+    : '印はこのiPhoneの中だけに保存されます。歩いた日は控えも残してください。';
+}
+
+/* ---------- 3. 現在地 ---------- */
+let me = null, meDot = null, meCircle = null, watching = null;
+function setMe(lat, lng, acc) {
+  me = { lat, lng, acc, at: Date.now() };
+  if (!map) return;
+  if (!meDot) {
+    meCircle = L.circle([lat, lng], { radius: acc, weight: 1, color: '#1467c8', fillOpacity: .12, interactive: false }).addTo(map);
+    meDot = L.circleMarker([lat, lng], { radius: 9, weight: 3, color: '#fff', fillColor: '#1467c8', fillOpacity: 1, interactive: false }).addTo(map);
+  }
+  meDot.setLatLng([lat, lng]);
+  meCircle.setLatLng([lat, lng]).setRadius(acc);
+  follow();
+}
+const fromPhone = p => setMe(p.coords.latitude, p.coords.longitude, p.coords.accuracy);
+
+let watchTimer = 0;
+function startWatch() {                                // 地図を合わせる間（長くて1分）だけ、青い丸を動かし続ける
+  if (practice || !navigator.geolocation) return;
+  clearTimeout(watchTimer);
+  watchTimer = setTimeout(stopWatch, 60000);          // 電池を守る
+  if (watching === null) watching = navigator.geolocation.watchPosition(fromPhone, () => {}, { enableHighAccuracy: true, maximumAge: 3000 });
+}
+function stopWatch() {
+  clearTimeout(watchTimer);
+  if (watching !== null) { navigator.geolocation.clearWatch(watching); watching = null; }
+}
+let asking = null;
+async function getMe() {                               // 今いる場所を1回だけ調べる（同時に頼まれても1回）
+  if (practice) return me;
+  if (!navigator.geolocation) throw { code: 2 };
+  if (!me || Date.now() - me.at > 8000) {
+    if (!asking) asking = new Promise((ok, ng) => navigator.geolocation.getCurrentPosition(p => { fromPhone(p); ok(); }, ng,
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 3000 })).finally(() => { asking = null; });
+    await asking;
+  }
+  return me;
+}
+const whyNot = e => e && e.code === 1
+  ? '位置情報が許可されていません。地図を動かせば印はつけられます。許可するには、iPhoneの「設定」→「プライバシーとセキュリティ」→「位置情報サービス」でSafariを選びます。'
+  : '今いる場所がわかりませんでした。地図を動かせば印はつけられます。';
+
+if (hasMap) {
+  $('toMe').onclick = () => locate(true);
+}
+
+/* ---------- 4. 印 ---------- */
+/* つけ方：＋ははじめから地図の真ん中にある → 地図を動かして＋を家に合わせる → 「＋の場所に印をつける」
+   画面を開いたときと「現在地」を押したときは、地図が今いる場所へ動く。
+   iPhoneの位置は数m以上ずれることがあるので、印の場所はいつも＋で決める */
+const CLOSE = 19;                                      // 家を1軒ずつ見分けられる大きさ
+let aimFor = null;                                     // 場所を直している印の id
+let located = false;                                   // 今いる場所へ、もう1度は動かしたか
+let touched = true, bestAcc = Infinity;                // 地図をひとりでに動かしてはいけないか／これまでで一番小さいずれ
+
+function settle() { touched = true; stopWatch(); }
+const say = text => { $('status').textContent = $('aimNote').textContent = text; };
+const sayMe = () => say(me.acc > 100 ? '今いる場所がはっきりしません。まわりの道や建物を見て合わせてください。' : practice ? '' : '青い丸が今いる場所です。');
+
+function follow() {                                    // 指で動かすまでは、より正確な位置が来るたびに合わせ直す
+  if (touched || !me || me.acc >= bestAcc) return;
+  bestAcc = me.acc;
+  map.setView([me.lat, me.lng], Math.max(map.getZoom(), CLOSE), { animate: false });
+  sayMe();
+}
+async function locate(pressed) {                       // 地図を今いる場所へ動かす
+  located = true; touched = false; bestAcc = Infinity;
+  if (!practice) say('今いる場所を調べています。待たずに地図を動かしても大丈夫です。');
+  try {
+    startWatch();
+    await getMe();
+    follow();
+    sayMe();
+  } catch (e) { if (e && e.code === 1) stopWatch(); say(pressed ? whyNot(e) : '今いる場所は使えませんが、印はつけられます。'); }
+}
+function atCross(job) {                                // 地図がすべったり大きさが変わったりしている途中でも、見えている＋の場所にする
+  if (zooming) { map.once('zoomend', () => setTimeout(() => atCross(job))); return; }
+  map.stop();
+  job(map.getCenter());
+}
+function aim(id) {                                     // つけた印の場所を直す
+  const m = find(id);
+  aimFor = id;
+  show('pAim');
+  map.setView([m.lat, m.lng], Math.max(map.getZoom(), CLOSE), { animate: false });
+  $('aimNote').textContent = m.no + '番の印を移します。';
+}
+if (hasMap) {
+  if (practice) setMe(practice.start[0], practice.start[1], 0);
+  $('map').addEventListener('pointerdown', () => { touched = true; });
+  $('markHere').onclick = () => { touched = true; atCross(markAt); };
+}
+function markAt(c) {
+  if ($('pMain').hidden) return;
+  if (map.getZoom() < 18) {                          // 引いた地図では隣の家とまちがえるので、先に大きくする
+    map.setView(c, CLOSE, { animate: false });
+    say('地図を大きくしました。＋を家に合わせて、もう一度押してください。');
+    return;
+  }
+  const same = alive().find(m => map.distance(c, [m.lat, m.lng]) < 3);   // 同じ家に2つつけない
+  if (same) { toast('ここには' + same.no + '番の印があります。別の家なら、地図を動かして＋をずらしてください。'); return; }
+  addMark(c.lat, c.lng);
+  if (share.group && linked()) getMe().then(p => sync({ p }), () => {});   // グループの位置として送るのは＋ではなく、このスマホの位置
+}
+$('aimOk').onclick = () => {
+  atCross(c => { if ($('pAim').hidden) return; change(aimFor, { lat: c.lat, lng: c.lng }); edit(aimFor); toast('場所を直しました'); });
+};
+$('aimCancel').onclick = () => edit(aimFor);
+const find = id => marks.find(m => m.id === id);
+function addMark(lat, lng) {
+  const now = Date.now();
+  const m = { id: now.toString(36) + Math.random().toString(36).slice(2, 7), no: Math.max(0, ...marks.map(x => x.no)) + 1, lat, lng, name: '', memo: '', t: now, u: now, by: '', gone: 0, s: 0, d: {} };
+  if (linked()) asNew(m);
+  marks.push(m);                                      // 押した瞬間に保存。名前は後でよい
+  const saved = save();
+  nudge();
+  if (saved && !practice && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  edit(m.id, true);
+  say('次の家では「現在地」を押すと、地図が今いる場所へ動きます。');
+  toast(saved ? m.no + '番の印をつけました' : '印をつけましたが、保存できていません');
+}
+let openedAt = 0;                                      // 印をつけた直後の2度押しで、下のボタンまで押さないため
+const tooSoon = () => Date.now() - openedAt < 600;
+function edit(id, isNew) {
+  const m = find(id);
+  if (!m) return;
+  openedAt = isNew ? Date.now() : 0;
+  show('pEdit');
+  editing = id;
+  $('editTitle').textContent = m.no + '番の印';
+  $('fName').value = m.name;
+  $('fMemo').value = m.memo;
+  draw();
+  if (!isNew && map) map.panTo([m.lat, m.lng]);
+}
+function change(id, values) {
+  const m = find(id);
+  if (!m) return;
+  if (m.s) for (const f in values) if (!(f in m.d)) m.d[f] = m[f];   // 送るまで、変える前の値を覚えておく
+  Object.assign(m, values, { u: Date.now() });
+  save(); draw(); nudge();
+}
+const asNew = m => { m.s = 1; m.d = Object.fromEntries(FIELDS.map(f => [f, null])); };   // これから共有する印
+$('fName').oninput = () => change(editing, { name: $('fName').value });   // 1文字ごとに保存
+$('fMemo').oninput = () => change(editing, { memo: $('fMemo').value });
+$('fName').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) $('fName').blur(); };
+$('editClose').onclick = () => { show('pMain'); nudge(0); };
+$('editMove').onclick = () => { if (!tooSoon() && map && find(editing)) aim(editing); };
+$('editDelete').onclick = () => {
+  const at = marks.findIndex(m => m.id === editing);
+  if (at < 0 || tooSoon()) return;
+  if (marks[at].s) {                                  // 共有している印は、消した印として残す（だれでも一覧から戻せる）
+    const id = editing, no = marks[at].no;
+    show('pMain');
+    change(id, { gone: Date.now() }); nudge(0);
+    toast(no + '番の印を、みんなの地図から消します', () => { change(id, { gone: 0 }); nudge(0); });
+    return;
+  }
+  const [gone] = marks.splice(at, 1);
+  save(); show('pMain');
+  toast(gone.no + '番の印を消しました', () => { marks.splice(at, 0, gone); save(); draw(); });
+};
+$('openList').onclick = () => show('pList');
+$('listClose').onclick = () => show('pMain');
+
+/* ---------- 5. 控え ---------- */
+if (!practice) {
+  $('backup').onclick = async () => {
+    const d = new Date(), day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const file = new File([JSON.stringify({ app: 'muramawari', v: 1, marks: alive().map(({ s, d, gone, ...m }) => m) }, null, 1)], 'muramawari-' + day + '.json', { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(file); a.download = file.name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  };
+  $('restore').onclick = () => $('restoreFile').click();
+  $('restoreFile').onchange = async () => {
+    const file = $('restoreFile').files[0];
+    $('restoreFile').value = '';
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (data.app !== 'muramawari' || !Array.isArray(data.marks)) throw 0;
+      const before = marks.slice(), revived = [];
+      data.marks.map(cleanMark).filter(m => m && !m.gone).forEach(m => {   // 同じ印は、新しく直した方を残す
+        const i = marks.findIndex(x => x.id === m.id);
+        m.s = 0; m.d = {};                            // 控えから来た印は、「みんなに送る」を押すまでこのスマホだけ
+        if (i < 0) marks.push(m);
+        else if (marks[i].s) { if (marks[i].gone) { revived.push(m.id); change(m.id, { gone: 0 }); } }   // 共有中の印は、みんなの方が新しい
+        else if (m.u > marks[i].u) marks[i] = m;
+      });
+      marks.sort((a, b) => a.no - b.no);
+      save(); draw();
+      toast('控えから戻しました（全部で' + alive().length + '件）', () => { marks = before; revived.forEach(id => change(id, { gone: Date.now() })); save(); draw(); });
+    } catch (e) { toast('この控えは読み込めませんでした。'); }
+  };
+  // 同じアプリを2つの画面で開いていても、印が食い違わないようにする
+  addEventListener('storage', e => { if (e.key === KEY && !editing) { marks = load(); draw(); } });
+}
+
+/* ---------- 6. グループの位置と印の共有 ---------- */
+// share = { url:受付の住所, key:合言葉, group:選んだグループ名（空なら見るだけ）, dev:このスマホの目印, seen:開いた招待 }
+const SHARE_KEY = KEY + '.share';
+let share = {};
+try { share = JSON.parse(localStorage.getItem(SHARE_KEY)) || {}; } catch (e) {}
+if (!share.dev) share.dev = Math.random().toString(36).slice(2, 12);
+if (!Array.isArray(share.seen)) share.seen = [];
+const keepShare = () => { try { localStorage.setItem(SHARE_KEY, JSON.stringify(share)); } catch (e) {} };
+const goodUrl = u => /^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(u);
+const linked = () => Boolean(practice || (share.url && share.key));
+
+let groups = [], serverGap = 0, lastSync = 0, busy = false, again = null, nudgeTimer = 0, takeOver = '';
+const ageOf = g => Math.max(0, Date.now() + serverGap - g.t);    // スマホの時計がずれていても合うように、受付の時計で数える
+const ago = ms => ms < 60000 ? 'たった今' : ms < 3600000 ? Math.floor(ms / 60000) + '分前' : Math.floor(ms / 3600000) + '時間前';
+const WHY = { key: '合言葉が違います。新しい招待リンクを開いてください。', net: '電波が弱いか、受付につながりません。あとで「送って更新」を押してください。' };
+
+async function ask(action, more) {
+  if (practice) return practice.server(action, more || {}, setTimeout);
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 20000);
+  try {
+    // 合言葉が住所の欄や履歴に残らないよう、本文に入れて送る
+    const res = await fetch(share.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ key: share.key, dev: share.dev, action }, more)), signal: stop.signal, keepalive: document.hidden });
+    return await res.json();
+  } catch (e) { return { ok: false, error: 'net' }; }
+  finally { clearTimeout(timer); }
+}
+// 印は、変わった項目だけを送る。同じ印を2人が直しても、触っていない項目は消えない
+function packMarks() {
+  return waiting().slice(0, 100).map(m => ({
+    id: m.id, isNew: 't' in m.d,
+    set: Object.fromEntries(Object.keys(m.d).map(f => [f, m[f]])),
+    was: Object.fromEntries(['name', 'memo'].filter(f => typeof m.d[f] === 'string').map(f => [f, m.d[f]]))
+  }));
+}
+function takeMarks(list, sent) {
+  const before = JSON.stringify(marks), known = new Map(list.map(cleanMark).filter(Boolean).map(m => [m.id, m]));
+  let added = 0;
+  sent.forEach(c => {                                  // 送れた項目の「まだ」を外す。送っている間にまた書いた分は残す
+    const m = find(c.id);
+    if (m) for (const f in c.set) if (m[f] === c.set[f]) delete m.d[f]; else m.d[f] = c.set[f];
+  });
+  marks = marks.filter(m => {
+    const v = known.get(m.id);
+    known.delete(m.id);
+    if (v) {
+      if (!m.s) { m.s = 1; m.d = {}; }
+      FIELDS.forEach(f => { if (!(f in m.d)) m[f] = v[f]; });
+      Object.assign(m, { no: v.no, by: v.by, u: v.u });
+    } else if (m.s && !('t' in m.d)) {                 // シートから行がなくなった印は、捨てずにこのスマホだけの印として残す
+      if (m.gone) return false;
+      m.s = 0; m.d = {};
+    }
+    return true;
+  });
+  known.forEach(v => { v.s = 1; v.d = {}; marks.push(v); if (!v.gone) added++; });
+  marks.sort((a, b) => a.no - b.no || a.t - b.t);
+  if (JSON.stringify(marks) === before) return;
+  save(); draw();
+  const m = editing && find(editing);
+  if (m && m.gone && !$('pEdit').hidden || !$('pAim').hidden && (find(aimFor) || { gone: 1 }).gone) {
+    show('pMain'); toast('この印は、ほかのスマホで消されました。一覧の「消した印」から戻せます。');
+  } else {
+    if (m && !$('pEdit').hidden) {                     // 書いている途中の欄は、書きかえない
+      $('editTitle').textContent = m.no + '番の印';
+      if (!('name' in m.d) && $('fName').value !== m.name) $('fName').value = m.name;
+      if (!('memo' in m.d) && $('fMemo').value !== m.memo) $('fMemo').value = m.memo;
+    }
+    if (added && (!undo || $('toast').hidden)) toast('みんなの印が' + added + '件届きました');
+  }
+}
+function nudge(wait) {                                 // 書き終わったころに送る
+  if (!linked()) return;
+  clearTimeout(nudgeTimer);
+  nudgeTimer = setTimeout(() => { if (waiting().length) sync({ send: false }); }, wait === undefined ? 1500 : wait);
+}
+document.querySelectorAll('.localBox button').forEach(b => { b.onclick = () => {
+  const list = onlyHere();
+  list.forEach(asNew);
+  save(); draw(); nudge(0);
+  toast(list.length + '件の印を、みんなに送ります');
+}; });
+
+function take(res, sent) {                                   // 受付からの返事を画面に反映する
+  if (res.ok && Array.isArray(res.groups)) {
+    serverGap = res.now - Date.now();
+    groups = res.groups.map(g => ({ name: String(g.name), lat: g.lat, lng: g.lng, t: Number(g.t) || 0, mine: Boolean(g.mine) }))
+      .map(g => Number.isFinite(g.lat) && Number.isFinite(g.lng) ? g : { name: g.name, t: 0 });
+    lastSync = Date.now();
+    if (share.group && !groups.some(g => g.name === share.group)) { share.group = ''; keepShare(); }
+  }
+  if (sent && res.ok && Array.isArray(res.marks)) takeMarks(res.marks, sent);
+  $('shareWarn').hidden = Boolean(res.ok);
+  $('shareWarn').textContent = res.ok ? '' : WHY[res.error] || '受付がうまく動いていません。準備した人に知らせてください。';
+  drawGroups();
+  return Boolean(res.ok);
+}
+
+// 印を送り、みんなの印と位置をもらう。グループを選んでいれば、今いる場所も送る
+// opt.p:わかっている位置、opt.send:false なら位置は送らない（ひとりでに更新するとき）
+async function sync(opt) {
+  opt = opt || {};
+  if (!linked()) return;
+  const send = opt.send !== false;
+  if (busy) { again = { send: send || Boolean(again && again.send), p: opt.p || again && again.p }; return; }
+  busy = true;
+  if (send) $('shareNow').disabled = true;
+  const group = share.group;
+  let p = opt.p, lost = false, done = false;
+  if (group && send && !p) {                           // 位置に時間がかかるときは、印だけ先にやりとりする
+    const asked = getMe();
+    try { p = await Promise.race([asked, new Promise(ok => setTimeout(ok, 4000))]); } catch (e) { lost = true; }
+    if (!p && !lost) asked.then(q => sync({ p: q }), () => {});
+  }
+  const sent = packMarks(), more = { by: share.group, marks: sent };
+  if (group && send && p && share.group === group) done = take(await ask('send', Object.assign(more, { group, lat: p.lat, lng: p.lng, acc: p.acc })), sent);
+  else done = take(await ask('list', more), sent);
+  if (lost && done) { $('shareWarn').hidden = false; $('shareWarn').textContent = '今いる場所がわからず、送れませんでした。iPhoneの設定で位置情報を許可しているか確かめてください。'; drawGroups(); }
+  busy = false;
+  if (send) $('shareNow').disabled = false;
+  if (!again && done && sent.length === 100) again = { send: false };   // 印が多いときは、100件ずつ
+  if (again) { const next = again; again = null; await sync(next); }
+}
+
+function drawGroups() {
+  const on = linked(), mine = groups.find(g => g.name === share.group), warn = !$('shareWarn').hidden;
+  $('shareBar').hidden = !on;
+  $('shareSetup').hidden = on;
+  $('shareReady').hidden = !on;
+  $('shareStart').hidden = on;
+  $('toAll').hidden = !on || !groups.some(g => g.t);
+  const note = document.createElement('small'), late = waiting().length, here = onlyHere().length;
+  note.textContent = warn && late && $('shareWarn').textContent === WHY.net ? '印' + late + '件がまだ送れていません。つながると自動で送ります。'
+    : warn ? $('shareWarn').textContent
+    : here ? 'このスマホだけの印が' + here + '件あります。押して確かめてください。'
+    : !share.group ? '押すと、このスマホのグループを選べます'
+    : mine && mine.t && mine.mine ? ago(ageOf(mine)) + 'に位置を送りました'
+    : mine && mine.t ? '今は別のスマホの位置が出ています' : 'まだ位置を送っていません';
+  $('shareOpen').replaceChildren(share.group || '位置は送っていません', note);
+  $('shareNow').textContent = share.group ? '送って更新' : '更新';
+  $('shareLeave').hidden = !share.group;
+
+  if (groupLayer) {
+    groupLayer.clearLayers();
+    groups.filter(g => g.t && !(g.mine && me)).forEach(g => {       // 自分の位置は青い丸で出ている
+      const box = document.createElement('span'), when = document.createElement('small');
+      when.textContent = ago(ageOf(g));
+      box.append(g.name, when);
+      L.marker([g.lat, g.lng], { icon: L.divIcon({ html: box, iconSize: [0, 0], className: 'grp' + (ageOf(g) > 1800000 ? ' old' : '') }), interactive: false, keyboard: false, zIndexOffset: 500 }).addTo(groupLayer);
+    });
+    clearCross();
+  }
+  $('groups').replaceChildren(...groups.map(g => {
+    const b = document.createElement('button'), when = document.createElement('small');
+    b.type = 'button';
+    b.className = g.name === share.group ? 'on' : '';
+    b.setAttribute('aria-pressed', g.name === share.group);
+    when.textContent = g.t ? ago(ageOf(g)) : 'まだ位置なし';
+    b.append(g.name, when);
+    b.onclick = () => choose(g);
+    return b;
+  }));
+}
+function choose(g) {
+  // 1グループ1台。ほかのスマホが使っているグループは、2回押したときだけ切りかえる
+  if (g.t && !g.mine && ageOf(g) < 3600000 && takeOver !== g.name) {
+    takeOver = g.name;
+    $('shareWarn').hidden = false;
+    $('shareWarn').textContent = g.name + 'は、' + ago(ageOf(g)) + 'に別のスマホから送られています。このスマホに切りかえるなら、もう一度押してください。';
+    return;
+  }
+  takeOver = '';
+  share.group = g.name; keepShare();
+  show('pMain'); drawGroups();
+  toast(g.name + 'として位置を送ります');
+  sync();
+}
+$('shareLeave').onclick = async () => {
+  share.group = ''; keepShare(); drawGroups();
+  const ok = take(await ask('clear'));
+  toast(ok ? '位置を消しました。これからは位置を送りません' : '送るのは止めましたが、最後の位置を消せませんでした。12時間で見えなくなります。');
+};
+const newPlace = () => { marks = alive().map(m => Object.assign(m, { s: 0, d: {} })); save(); };   // 別の共有先へは、押すまで印を送らない
+const openShare = () => { takeOver = ''; $('shareWarn').hidden = true; show('pShare'); drawGroups(); };
+$('shareOpen').onclick = $('shareStart').onclick = openShare;
+$('shareClose').onclick = () => { $('shareWarn').hidden = true; show('pMain'); drawGroups(); };
+$('shareNow').onclick = () => sync();
+$('toAll').onclick = () => {
+  settle();
+  const at = groups.filter(g => g.t).map(g => [g.lat, g.lng]);
+  if (me) at.push([me.lat, me.lng]);
+  if (map && at.length) map.fitBounds(at, { padding: [60, 60], maxZoom: 18 });
+};
+$('shareConnect').onclick = async () => {
+  const url = $('sUrl').value.trim(), key = $('sKey').value.trim();
+  $('shareWarn').hidden = false;
+  if (!goodUrl(url)) { $('shareWarn').textContent = 'URLは https://script.google.com/ で始まり、/exec で終わるものを入れてください。'; return; }
+  $('shareConnect').disabled = true;
+  share.url = url; share.key = key; share.group = '';
+  const ok = take(await ask('list'));
+  $('shareConnect').disabled = false;
+  if (ok) { keepShare(); draw(); toast('つながりました'); sync({ send: false }); }
+  else { share.url = share.key = ''; drawGroups(); $('shareWarn').hidden = false; }
+};
+// 招待リンク：受付の住所と合言葉を # の後ろに入れる（# の後ろは、サイト側には送られない）
+$('shareInvite').onclick = async () => {
+  const link = location.origin + location.pathname + '?openExternalBrowser=1#i=' + btoa(JSON.stringify([share.url, share.key])).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  try {
+    if (navigator.share) await navigator.share({ title: '村回りマップ', url: link });
+    else { await navigator.clipboard.writeText(link); toast('招待リンクをコピーしました'); }
+  } catch (e) { if (e.name !== 'AbortError') toast('招待リンクを送れませんでした。もう一度押してください。'); }
+};
+function readInvite() {
+  const m = /^#i=([\w-]{20,600})$/.exec(location.hash);
+  if (!m || practice || share.seen.includes(m[1])) return false;   // 一度開いた招待は、もう取り込まない
+  try {
+    const [url, key] = JSON.parse(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')));
+    if (!goodUrl(url) || typeof key !== 'string') return false;
+    if (url !== share.url || key !== share.key) share.group = '';  // 新しい共有先では、選び直すまで位置を送らない
+    if (share.url && url !== share.url) newPlace();
+    share.url = url; share.key = key; share.seen = share.seen.concat(m[1]).slice(-20); keepShare();
+    return true;
+  } catch (e) { return false; }
+}
+if (practice) { ['shareInvite'].forEach(id => { $(id).hidden = true; }); }
+
+draw();
+if (readInvite()) openShare();
+else if (hasMap) locate();                             // 画面を開いたら、地図を今いる場所へ
+drawGroups();
+sync();                                                // 画面を開いたとき
+addEventListener('hashchange', () => { if (readInvite()) { openShare(); sync(); } });
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { stopWatch(); hiddenAt = Date.now(); nudge(0); }   // 画面を閉じたら、電池を守る
+  else {
+    if (hasMap && !$('pMain').hidden && Date.now() - hiddenAt > 120000) locate();   // しばらく歩いたあとなら、合わせ直す
+    if (Date.now() - lastSync > 30000) sync();       // 画面に戻ってきたとき
+  }
+});
+setInterval(() => {
+  if (document.hidden) return;
+  if (linked()) {
+    drawGroups();                                      // 「何分前」を進める
+    if (!takeOver && (waiting().length || Date.now() - lastSync > 55000)) sync({ send: false });   // 開いている間は、約1分ごとにみんなの印をもらう
+  }
+  if (meDot && !practice) meDot.setStyle({ fillOpacity: Date.now() - me.at > 120000 ? .35 : 1 });   // 古い位置は薄くする
+}, 30000);
+addEventListener('online', () => sync({ send: false }));   // 電波が戻ったら、ためていた印を送る
+if (practice) setTimeout(() => sync({ send: false }), 6000);   // 練習版：ほかのグループの印が届く様子を見せる
+}
+</script>
+</body>
+</html>
